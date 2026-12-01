@@ -83,10 +83,10 @@ void main() {
     testWidgets('renders Serving on LAN and Paused link statuses', (
       WidgetTester tester,
     ) async {
-      final HomeSnapshot servingSnapshot = HomeSnapshot(
+      const HomeSnapshot servingSnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.servingOnLan,
-        folders: const <FolderSummary>[],
-        recentFiles: const <RecentFileItem>[],
+        folders: <FolderSummary>[],
+        recentFiles: <RecentFileItem>[],
       );
 
       await tester.pumpWidget(
@@ -99,10 +99,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Serving on LAN'), findsOneWidget);
 
-      final HomeSnapshot pausedSnapshot = HomeSnapshot(
+      const HomeSnapshot pausedSnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.paused,
-        folders: const <FolderSummary>[],
-        recentFiles: const <RecentFileItem>[],
+        folders: <FolderSummary>[],
+        recentFiles: <RecentFileItem>[],
       );
 
       await tester.pumpWidget(
@@ -243,10 +243,10 @@ void main() {
     testWidgets('shows empty folders state when no folders exist', (
       WidgetTester tester,
     ) async {
-      final HomeSnapshot emptySnapshot = HomeSnapshot(
+      const HomeSnapshot emptySnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.idle,
-        folders: const <FolderSummary>[],
-        recentFiles: const <RecentFileItem>[],
+        folders: <FolderSummary>[],
+        recentFiles: <RecentFileItem>[],
       );
 
       await tester.pumpWidget(
