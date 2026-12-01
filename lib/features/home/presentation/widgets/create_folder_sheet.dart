@@ -55,12 +55,10 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color surface =
-        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final Color surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final Color accent = isDark ? AppColors.darkAccent : AppColors.lightAccent;
-    final Color outline =
-        isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final Color outline = isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
     return Padding(
       padding: EdgeInsets.only(

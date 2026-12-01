@@ -208,9 +208,7 @@ void main() {
       }
     });
 
-    test(
-      'setLinkStatus transitions between serving, paused, and idle',
-      () async {
+    test('setLinkStatus transitions link state', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
