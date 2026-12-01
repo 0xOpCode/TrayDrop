@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
-import 'package:traydrop/features/home/presentation/home_controller.dart';
+import 'package:traydrop/features/home/application/home_controller.dart';
 import 'package:traydrop/features/home/presentation/widgets/create_folder_sheet.dart';
 import 'package:traydrop/features/home/presentation/widgets/editorial_artwork.dart';
 import 'package:traydrop/features/home/presentation/widgets/folder_card.dart';
@@ -291,7 +291,9 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                       },
                     ),
                     TextButton(
-                      onPressed: () => _openCreateFolderSheet(context),
+                      onPressed: () async {
+                        await _openCreateFolderSheet(context);
+                      },
                       child: Text(
                         '+ New',
                         style: TextStyle(
@@ -361,9 +363,9 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                     ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () {
+                      onPressed: () async {
                         if (query.isEmpty) {
-                          _openCreateFolderSheet(context);
+                          await _openCreateFolderSheet(context);
                         } else {
                           _searchController.clear();
                           ref.read(homeSearchQueryProvider.notifier).state = '';
@@ -397,7 +399,10 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                       unawaited(
                         ref
                             .read(homeControllerProvider.notifier)
-                            .toggleFolderAutoSync(folder.id),
+                            .toggleFolderAutoSync(
+                              folderId: folder.id,
+                              enabled: !folder.autoSyncEnabled,
+                            ),
                       );
                     },
                   );
@@ -562,11 +567,14 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                       Switch(
                         value: folder.autoSyncEnabled,
                         activeThumbColor: accent,
-                        onChanged: (_) {
+                        onChanged: (bool value) {
                           unawaited(
                             ref
                                 .read(homeControllerProvider.notifier)
-                                .toggleFolderAutoSync(folder.id),
+                                .toggleFolderAutoSync(
+                                  folderId: folder.id,
+                                  enabled: value,
+                                ),
                           );
                         },
                       ),
@@ -581,8 +589,8 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
     );
   }
 
-  void _openCreateFolderSheet(BuildContext context) {
-    showModalBottomSheet<void>(
+  Future<void> _openCreateFolderSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => CreateFolderSheet(
@@ -590,11 +598,10 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
           required String name,
           required String colorHex,
           required String iconName,
-        }) {
-          return ref.read(homeControllerProvider.notifier).createFolder(
+        }) async {
+          await ref.read(homeControllerProvider.notifier).createFolder(
                 name: name,
                 colorHex: colorHex,
-                iconName: iconName,
               );
         },
       ),

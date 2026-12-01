@@ -423,13 +423,13 @@ class _EditorialNavPainter extends CustomPainter {
           ..moveTo(11, 6)
           ..lineTo(11, 18)
           ..moveTo(11, 6)
-          ..quadraticCurveTo(7, 4, 3, 6)
+          ..quadraticBezierTo(7, 4, 3, 6)
           ..lineTo(3, 17)
-          ..quadraticCurveTo(7, 15, 11, 18)
+          ..quadraticBezierTo(7, 15, 11, 18)
           ..moveTo(11, 6)
-          ..quadraticCurveTo(15, 4, 19, 6)
+          ..quadraticBezierTo(15, 4, 19, 6)
           ..lineTo(19, 17)
-          ..quadraticCurveTo(15, 15, 11, 18);
+          ..quadraticBezierTo(15, 15, 11, 18);
         canvas.drawPath(book, stroke);
         break;
       case 1:

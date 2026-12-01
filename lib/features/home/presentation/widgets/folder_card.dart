@@ -40,7 +40,9 @@ class FolderCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _showFolderSheet(context),
+        onTap: () async {
+          await _showFolderSheet(context);
+        },
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -92,7 +94,7 @@ class FolderCard extends StatelessWidget {
     );
   }
 
-  void _showFolderSheet(BuildContext context) {
+  Future<void> _showFolderSheet(BuildContext context) async {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface =
         isDark ? AppColors.darkSurface : AppColors.lightSurface;
@@ -103,7 +105,7 @@ class FolderCard extends StatelessWidget {
     final Color outline =
         isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
-    showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       backgroundColor: surface,
       shape: const RoundedRectangleBorder(
