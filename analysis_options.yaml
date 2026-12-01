@@ -1,0 +1,49 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/generated_plugin_registrant.dart"
+  errors:
+    always_declare_return_types: error
+    always_use_package_imports: error
+    avoid_catches_without_on_clauses: error
+    avoid_dynamic_calls: error
+    avoid_print: error
+    avoid_slow_async_io: error
+    cancel_subscriptions: error
+    cast_nullable_to_non_nullable: error
+    close_sinks: error
+    discarded_futures: error
+    empty_catches: error
+    exhaustive_cases: error
+    only_throw_errors: error
+    throw_in_finally: error
+    unawaited_futures: error
+    use_build_context_synchronously: error
+
+linter:
+  rules:
+    always_declare_return_types: true
+    always_use_package_imports: true
+    avoid_catches_without_on_clauses: true
+    avoid_dynamic_calls: true
+    avoid_print: true
+    avoid_slow_async_io: true
+    cancel_subscriptions: true
+    cast_nullable_to_non_nullable: true
+    close_sinks: true
+    discarded_futures: true
+    empty_catches: true
+    exhaustive_cases: true
+    only_throw_errors: true
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    throw_in_finally: true
+    unawaited_futures: true
+    use_build_context_synchronously: true

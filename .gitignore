@@ -1,0 +1,49 @@
+# Local untracked helper scripts and scratch
+install-latest-apk.sh
+*.local.sh
+.workspace/
+HANDOFF.md
+
+# Signing material and secrets (never commit)
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+.env
+.env.*
+
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+**/build/
+*.iml
+*.ipr
+*.iws
+.idea/
+coverage/
+**/coverage/
+
+# Android / Gradle
+android/.gradle/
+**/android/.gradle/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/**/GeneratedPluginRegistrant.kt
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Rust / Cargo
+target/
+**/target/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

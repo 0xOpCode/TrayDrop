@@ -1,0 +1,18 @@
+[package]
+name = "traydrop_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = ["mobile"]
+mobile = []
+desktop = []
+
+[lints]
+workspace = true
+
+[dependencies]
