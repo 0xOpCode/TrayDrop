@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
+typedef CreateFolderCallback = Future<void> Function({
+  required String name,
+  required String colorHex,
+  required String iconName,
+});
+
 class CreateFolderSheet extends StatefulWidget {
   const CreateFolderSheet({
     super.key,
     required this.onCreate,
   });
 
-  final Future<void> Function({
-    required String name,
-    required String colorHex,
-    required String iconName,
-  }) onCreate;
+  final CreateFolderCallback onCreate;
 
   @override
   State<CreateFolderSheet> createState() => _CreateFolderSheetState();
@@ -55,10 +57,12 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final Color surface =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final Color accent = isDark ? AppColors.darkAccent : AppColors.lightAccent;
-    final Color outline = isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final Color outline =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -80,7 +84,9 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
               controller: _controller,
               autofocus: true,
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
+              onSubmitted: (_) async {
+                await _submit();
+              },
               decoration: InputDecoration(
                 hintText: 'Subject or folder name',
                 enabledBorder: OutlineInputBorder(
