@@ -51,6 +51,7 @@ class _StubHomeRepository implements HomeRepository {
 
 Widget _buildTestApp({required HomeRepository repository}) {
   return ProviderScope(
+    key: ValueKey<HomeRepository>(repository),
     overrides: <Override>[
       homeRepositoryProvider.overrideWithValue(repository),
     ],
@@ -62,11 +63,19 @@ Widget _buildTestApp({required HomeRepository repository}) {
   );
 }
 
+void _setMobileViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(480, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   group('HomeShellScreen', () {
     testWidgets('renders TrayDrop, link pill, recent strip, and 5 cards', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
@@ -121,6 +130,7 @@ void main() {
     testWidgets('filters folders by search query and restores on clear', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
@@ -131,7 +141,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(FolderCard), findsOneWidget);
-      expect(find.text('DBMS'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(FolderCard),
+          matching: find.text('DBMS'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.enterText(searchField, '');
       await tester.pumpAndSettle();
@@ -142,6 +158,7 @@ void main() {
     testWidgets('creates a folder via FAB and CreateFolderSheet', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
@@ -174,12 +191,15 @@ void main() {
     testWidgets('toggles auto-sync via badge tap and confirmation sheet', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Auto-Sync: OFF').first);
+      final Finder offBadge = find.text('Auto-Sync: OFF').first;
+      await tester.ensureVisible(offBadge);
+      await tester.tap(offBadge);
       await tester.pumpAndSettle();
 
       final Finder confirmButton = find.byType(FilledButton).last;
@@ -192,6 +212,7 @@ void main() {
     testWidgets('shows loading state while Completer is pending', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       final Completer<Result<HomeSnapshot, AppFailure>> completer =
           Completer<Result<HomeSnapshot, AppFailure>>();
 
@@ -216,6 +237,7 @@ void main() {
     testWidgets('shows error state and recovers on Retry', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       int attempts = 0;
       await tester.pumpWidget(
         _buildTestApp(
