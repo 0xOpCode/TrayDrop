@@ -64,6 +64,14 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
     final Color outline =
         isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
+    final VoidCallback? onCancel =
+        _submitting ? null : () => Navigator.of(context).pop();
+    final VoidCallback? onSubmit = _submitting
+        ? null
+        : () async {
+            await _submit();
+          };
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -100,26 +108,11 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: <Widget>[
-                for (final String hex in _swatches) ...<Widget>[
-                  GestureDetector(
-                    onTap: () => setState(() => _selectedColorHex = hex),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: _parseHex(hex),
-                        shape: BoxShape.circle,
-                        border: _selectedColorHex == hex
-                            ? Border.all(color: ink, width: 2)
-                            : null,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-              ],
+            Wrap(
+              spacing: 12,
+              children: _swatches
+                  .map((String hex) => _buildSwatch(hex, ink))
+                  .toList(),
             ),
             const SizedBox(height: 20),
             Row(
@@ -134,9 +127,7 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _submitting
-                        ? null
-                        : () => Navigator.of(context).pop(),
+                    onPressed: onCancel,
                     child: const Text('Cancel'),
                   ),
                 ),
@@ -151,13 +142,30 @@ class _CreateFolderSheetState extends State<CreateFolderSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _submitting ? null : _submit,
+                    onPressed: onSubmit,
                     child: const Text('Create folder'),
                   ),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSwatch(String hex, Color ink) {
+    final Border? selectedBorder =
+        _selectedColorHex == hex ? Border.all(color: ink, width: 2) : null;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedColorHex = hex),
+      child: Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: _parseHex(hex),
+          shape: BoxShape.circle,
+          border: selectedBorder,
         ),
       ),
     );
