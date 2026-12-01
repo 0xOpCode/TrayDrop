@@ -27,7 +27,18 @@ class HomeController extends AutoDisposeAsyncNotifier<HomeSnapshot> {
     final Result<FolderSummary, AppFailure> result =
         await repository.createFolder(name: name, colorHex: colorHex);
     if (result is Ok<FolderSummary, AppFailure>) {
-      await refresh();
+      final HomeSnapshot? current = state.valueOrNull;
+      if (current != null) {
+        state = AsyncData<HomeSnapshot>(
+          current.copyWith(
+            folders: List<FolderSummary>.unmodifiable(
+              <FolderSummary>[...current.folders, result.value],
+            ),
+          ),
+        );
+      } else {
+        state = AsyncData<HomeSnapshot>(await _loadSnapshot());
+      }
     }
     return result;
   }
@@ -40,7 +51,41 @@ class HomeController extends AutoDisposeAsyncNotifier<HomeSnapshot> {
     final Result<FolderSummary, AppFailure> result = await repository
         .toggleFolderAutoSync(folderId: folderId, enabled: enabled);
     if (result is Ok<FolderSummary, AppFailure>) {
-      await refresh();
+      final HomeSnapshot? current = state.valueOrNull;
+      if (current != null) {
+        final FolderSummary updated = result.value;
+        state = AsyncData<HomeSnapshot>(
+          current.copyWith(
+            folders: List<FolderSummary>.unmodifiable(
+              current.folders.map(
+                (FolderSummary folder) =>
+                    folder.id == updated.id ? updated : folder,
+              ),
+            ),
+          ),
+        );
+      } else {
+        state = AsyncData<HomeSnapshot>(await _loadSnapshot());
+      }
+    }
+    return result;
+  }
+
+  Future<Result<LaptopLinkStatus, AppFailure>> setLinkStatus(
+    LaptopLinkStatus status,
+  ) async {
+    final HomeRepository repository = ref.read(homeRepositoryProvider);
+    final Result<LaptopLinkStatus, AppFailure> result =
+        await repository.setLinkStatus(status);
+    if (result is Ok<LaptopLinkStatus, AppFailure>) {
+      final HomeSnapshot? current = state.valueOrNull;
+      if (current != null) {
+        state = AsyncData<HomeSnapshot>(
+          current.copyWith(linkStatus: result.value),
+        );
+      } else {
+        state = AsyncData<HomeSnapshot>(await _loadSnapshot());
+      }
     }
     return result;
   }

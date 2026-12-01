@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:traydrop/features/home/application/home_controller.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
+import 'package:traydrop/features/home/application/home_controller.dart';
 import 'package:traydrop/features/home/presentation/widgets/create_folder_sheet.dart';
+import 'package:traydrop/features/home/presentation/widgets/editorial_artwork.dart';
 import 'package:traydrop/features/home/presentation/widgets/folder_card.dart';
 import 'package:traydrop/features/home/presentation/widgets/laptop_link_pill.dart';
 import 'package:traydrop/features/home/presentation/widgets/recent_files_strip.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Primary home screen showing link status, search, recent files, and folders.
 class HomeShellScreen extends ConsumerStatefulWidget {
   const HomeShellScreen({super.key});
 
@@ -17,6 +19,8 @@ class HomeShellScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
+  int _tabIndex = 0;
+  bool _searchVisible = false;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -25,226 +29,736 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
     super.dispose();
   }
 
-  Future<void> _openCreateFolderSheet() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext context) => const CreateFolderSheet(),
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color surface =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final Color mutedInk =
+        isDark ? AppColors.darkMutedInk : AppColors.lightMutedInk;
+    final Color accent = isDark ? AppColors.darkAccent : AppColors.lightAccent;
+    final Color outline =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
+
+    final AsyncValue<HomeSnapshot> homeAsync =
+        ref.watch(homeControllerProvider);
+
+    return Scaffold(
+      backgroundColor: surface,
+      body: SafeArea(
+        child: homeAsync.when(
+          loading: () => _buildLoading(isDark, accent, outline),
+          error: (Object error, StackTrace stackTrace) => _buildError(
+            isDark: isDark,
+            ink: ink,
+            mutedInk: mutedInk,
+            outline: outline,
+            message: error.toString(),
+          ),
+          data: (HomeSnapshot snapshot) {
+            return switch (_tabIndex) {
+              0 => _buildLibraryTab(
+                  context: context,
+                  snapshot: snapshot,
+                  isDark: isDark,
+                  ink: ink,
+                  mutedInk: mutedInk,
+                  accent: accent,
+                  outline: outline,
+                ),
+              1 => _buildDevicesTab(
+                  snapshot: snapshot,
+                  isDark: isDark,
+                  ink: ink,
+                  mutedInk: mutedInk,
+                  accent: accent,
+                  outline: outline,
+                ),
+              _ => _buildRulesTab(
+                  snapshot: snapshot,
+                  isDark: isDark,
+                  ink: ink,
+                  mutedInk: mutedInk,
+                  accent: accent,
+                  outline: outline,
+                ),
+            };
+          },
+        ),
+      ),
+      bottomNavigationBar: _EditorialBottomNav(
+        currentIndex: _tabIndex,
+        onTap: (int index) => setState(() => _tabIndex = index),
+      ),
     );
   }
 
-  void _clearSearch() {
-    _searchController.clear();
-    ref.read(homeSearchQueryProvider.notifier).state = '';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AsyncValue<HomeSnapshot> homeState =
-        ref.watch(homeControllerProvider);
-    final List<FolderSummary> filteredFolders =
-        ref.watch(filteredFoldersProvider);
-    final String searchQuery = ref.watch(homeSearchQueryProvider);
-    final AppSpacingTokens spacing = AppSpacingTokens.of(context);
-    final ThemeData theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: spacing.md,
-        title: Row(
-          children: <Widget>[
-            Image.asset(
-              'assets/icon/traydrop_logo.png',
-              width: 28,
-              height: 28,
-            ),
-            SizedBox(width: spacing.sm),
-            const Text('TrayDrop'),
-          ],
+  Widget _buildLoading(bool isDark, Color accent, Color outline) {
+    final Color boxColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+    return Column(
+      children: <Widget>[
+        LinearProgressIndicator(
+          minHeight: 2,
+          color: accent,
+          backgroundColor: outline,
         ),
-        actions: <Widget>[
-          homeState.when(
-            data: (HomeSnapshot snapshot) => Padding(
-              padding: EdgeInsets.only(right: spacing.md),
-              child: LaptopLinkPill(status: snapshot.linkStatus),
-            ),
-            loading: () => const SizedBox.shrink(),
-            error: (Object error, StackTrace stackTrace) =>
-                const SizedBox.shrink(),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await _openCreateFolderSheet();
-        },
-        icon: const Icon(Icons.create_new_folder_outlined),
-        label: const Text('New folder'),
-      ),
-      body: homeState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (Object error, StackTrace stackTrace) => Center(
+        Expanded(
           child: Padding(
-            padding: EdgeInsets.all(spacing.lg),
+            padding: const EdgeInsets.all(20),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  error.toString(),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
+                Container(
+                  height: 36,
+                  width: 140,
+                  decoration: BoxDecoration(
+                    color: boxColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-                SizedBox(height: spacing.md),
-                FilledButton(
-                  onPressed: () async {
-                    await ref.read(homeControllerProvider.notifier).refresh();
-                  },
-                  child: const Text('Retry'),
+                const SizedBox(height: 20),
+                Container(
+                  height: 108,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: boxColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: outline),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Expanded(
+                  child: GridView.count(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.15,
+                    children: List<Widget>.generate(
+                      4,
+                      (_) => Container(
+                        decoration: BoxDecoration(
+                          color: boxColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: outline),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        data: (HomeSnapshot snapshot) => RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(homeControllerProvider.notifier).refresh();
-          },
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  spacing.md,
-                  spacing.sm,
-                  spacing.md,
-                  spacing.md,
+      ],
+    );
+  }
+
+  Widget _buildError({
+    required bool isDark,
+    required Color ink,
+    required Color mutedInk,
+    required Color outline,
+    required String message,
+  }) {
+    final Color errorColor =
+        isDark ? AppColors.statusErrorDark : AppColors.statusError;
+    final Color cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: errorColor.withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'Unable to load TrayDrop',
+                style: AppTypography.cardTitle(ink),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 13,
+                  color: mutedInk,
                 ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate(<Widget>[
-                    TextField(
-                      controller: _searchController,
-                      onChanged: (String value) {
-                        ref.read(homeSearchQueryProvider.notifier).state =
-                            value;
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: errorColor,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  unawaited(
+                    ref.read(homeControllerProvider.notifier).refresh(),
+                  );
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLibraryTab({
+    required BuildContext context,
+    required HomeSnapshot snapshot,
+    required bool isDark,
+    required Color ink,
+    required Color mutedInk,
+    required Color accent,
+    required Color outline,
+  }) {
+    final String query =
+        ref.watch(homeSearchQueryProvider).trim().toLowerCase();
+    final List<FolderSummary> folders = query.isEmpty
+        ? snapshot.folders
+        : snapshot.folders
+            .where((FolderSummary f) => f.name.toLowerCase().contains(query))
+            .toList();
+
+    return CustomScrollView(
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        'TrayDrop',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.displayTitle(ink),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: LaptopLinkPill(status: snapshot.linkStatus),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _HeroSessionCard(
+                  status: snapshot.linkStatus,
+                  isDark: isDark,
+                  ink: ink,
+                  mutedInk: mutedInk,
+                  accent: accent,
+                  outline: outline,
+                  onAction: () {
+                    final LaptopLinkStatus next = switch (snapshot.linkStatus) {
+                      LaptopLinkStatus.idle => LaptopLinkStatus.servingOnLan,
+                      LaptopLinkStatus.servingOnLan => LaptopLinkStatus.paused,
+                      LaptopLinkStatus.paused => LaptopLinkStatus.servingOnLan,
+                    };
+                    unawaited(
+                      ref
+                          .read(homeControllerProvider.notifier)
+                          .setLinkStatus(next),
+                    );
+                  },
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      'SUBJECTS',
+                      style: AppTypography.monoEyebrow(mutedInk),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: Icon(Icons.search, size: 20, color: mutedInk),
+                      tooltip: 'Search subjects',
+                      onPressed: () {
+                        setState(() {
+                          _searchVisible = !_searchVisible;
+                          if (!_searchVisible) {
+                            _searchController.clear();
+                            ref.read(homeSearchQueryProvider.notifier).state =
+                                '';
+                          }
+                        });
                       },
-                      decoration: InputDecoration(
-                        hintText: 'Search folders',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: searchQuery.isNotEmpty
-                            ? IconButton(
-                                onPressed: _clearSearch,
-                                icon: const Icon(Icons.close),
-                                tooltip: 'Clear search',
-                              )
-                            : null,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        await _openCreateFolderSheet(context);
+                      },
+                      child: Text(
+                        '+ New',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontWeight: FontWeight.w600,
+                          color: accent,
                         ),
                       ),
                     ),
-                    SizedBox(height: spacing.lg),
-                    Text(
-                      'Recent files',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                  ],
+                ),
+                if (_searchVisible || query.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (String value) {
+                      ref.read(homeSearchQueryProvider.notifier).state = value;
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Filter subjects',
+                      isDense: true,
+                      suffixIcon: query.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                ref
+                                    .read(homeSearchQueryProvider.notifier)
+                                    .state = '';
+                              },
+                            )
+                          : null,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: outline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: accent, width: 1.5),
                       ),
                     ),
-                    SizedBox(height: spacing.sm),
-                    RecentFilesStrip(files: snapshot.recentFiles),
-                    SizedBox(height: spacing.lg),
+                  ),
+                ],
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+        if (folders.isEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
                     Text(
-                      'Folders',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      query.isEmpty
+                          ? 'No subjects yet'
+                          : 'No matching subjects',
+                      style: AppTypography.cardTitle(ink),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () async {
+                        if (query.isEmpty) {
+                          await _openCreateFolderSheet(context);
+                        } else {
+                          _searchController.clear();
+                          ref.read(homeSearchQueryProvider.notifier).state = '';
+                        }
+                      },
+                      child: Text(
+                        query.isEmpty ? 'Create folder' : 'Clear search',
                       ),
                     ),
-                  ]),
+                  ],
                 ),
               ),
-              if (snapshot.folders.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(spacing.lg),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            'No folders yet',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          SizedBox(height: spacing.sm),
-                          FilledButton(
-                            onPressed: () async {
-                              await _openCreateFolderSheet();
-                            },
-                            child: const Text('Create folder'),
-                          ),
-                        ],
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.15,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (BuildContext context, int index) {
+                  final FolderSummary folder = folders[index];
+                  return FolderCard(
+                    folder: folder,
+                    onToggleAutoSync: () {
+                      unawaited(
+                        ref
+                            .read(homeControllerProvider.notifier)
+                            .toggleFolderAutoSync(
+                              folderId: folder.id,
+                              enabled: !folder.autoSyncEnabled,
+                            ),
+                      );
+                    },
+                  );
+                },
+                childCount: folders.length,
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'RECENT DROPS',
+                  style: AppTypography.monoEyebrow(mutedInk),
+                ),
+                const SizedBox(height: 12),
+                RecentFilesStrip(files: snapshot.recentFiles),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDevicesTab({
+    required HomeSnapshot snapshot,
+    required bool isDark,
+    required Color ink,
+    required Color mutedInk,
+    required Color accent,
+    required Color outline,
+  }) {
+    final Color cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final bool isServing = snapshot.linkStatus == LaptopLinkStatus.servingOnLan;
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('Devices', style: AppTypography.displayTitle(ink)),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        'Linux Laptop',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.cardTitle(ink),
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: LaptopLinkPill(status: snapshot.linkStatus),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  isServing
+                      ? 'Actively serving auto-sync folders over local Wi-Fi.'
+                      : 'Ready to serve auto-sync folders when you start '
+                          'the LAN session.',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13,
+                    color: mutedInk,
                   ),
-                )
-              else if (filteredFolders.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(spacing.lg),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            'No folders match "$searchQuery"',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          SizedBox(height: spacing.sm),
-                          OutlinedButton(
-                            onPressed: _clearSearch,
-                            child: const Text('Clear search'),
-                          ),
-                        ],
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor:
+                        isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                  ),
+                  onPressed: () {
+                    final LaptopLinkStatus next = isServing
+                        ? LaptopLinkStatus.paused
+                        : LaptopLinkStatus.servingOnLan;
+                    unawaited(
+                      ref
+                          .read(homeControllerProvider.notifier)
+                          .setLinkStatus(next),
+                    );
+                  },
+                  child: Text(isServing ? 'Pause' : 'Serve'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRulesTab({
+    required HomeSnapshot snapshot,
+    required bool isDark,
+    required Color ink,
+    required Color mutedInk,
+    required Color accent,
+    required Color outline,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('Auto-sync Rules', style: AppTypography.displayTitle(ink)),
+          const SizedBox(height: 16),
+          Expanded(
+            child: ListView.separated(
+              itemCount: snapshot.folders.length,
+              separatorBuilder: (_, __) =>
+                  Divider(height: 1, thickness: 1, color: outline),
+              itemBuilder: (BuildContext context, int index) {
+                final FolderSummary folder = snapshot.folders[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: <Widget>[
+                      EditorialFolderGlyph(
+                        iconName: folder.iconName,
+                        inkColor: ink,
+                        size: 24,
                       ),
-                    ),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    spacing.md,
-                    0,
-                    spacing.md,
-                    spacing.xl * 2,
-                  ),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: spacing.sm + 2,
-                      mainAxisSpacing: spacing.sm + 2,
-                      childAspectRatio: 1.05,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (BuildContext context, int index) {
-                        final FolderSummary folder = filteredFolders[index];
-                        return FolderCard(
-                          folder: folder,
-                          onToggleAutoSync: (bool enabled) async {
-                            await ref
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              folder.name,
+                              style: AppTypography.cardTitle(ink).copyWith(
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              folder.autoSyncEnabled
+                                  ? 'Auto-sync on LAN'
+                                  : 'Manual only',
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 12,
+                                color: mutedInk,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: folder.autoSyncEnabled,
+                        activeThumbColor: accent,
+                        onChanged: (bool value) {
+                          unawaited(
+                            ref
                                 .read(homeControllerProvider.notifier)
                                 .toggleFolderAutoSync(
                                   folderId: folder.id,
-                                  enabled: enabled,
-                                );
-                          },
-                        );
-                      },
-                      childCount: filteredFolders.length,
+                                  enabled: value,
+                                ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openCreateFolderSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => CreateFolderSheet(
+        onCreate: ({
+          required String name,
+          required String colorHex,
+          required String iconName,
+        }) async {
+          await ref.read(homeControllerProvider.notifier).createFolder(
+                name: name,
+                colorHex: colorHex,
+              );
+        },
+      ),
+    );
+  }
+}
+
+class _HeroSessionCard extends StatelessWidget {
+  const _HeroSessionCard({
+    required this.status,
+    required this.isDark,
+    required this.ink,
+    required this.mutedInk,
+    required this.accent,
+    required this.outline,
+    required this.onAction,
+  });
+
+  final LaptopLinkStatus status;
+  final bool isDark;
+  final Color ink;
+  final Color mutedInk;
+  final Color accent;
+  final Color outline;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final bool isServing = status == LaptopLinkStatus.servingOnLan;
+
+    final (String title, String buttonLabel) = switch (status) {
+      LaptopLinkStatus.idle => ('Local session idle', 'Serve'),
+      LaptopLinkStatus.servingOnLan => ('Serving on LAN', 'Pause'),
+      LaptopLinkStatus.paused => ('Session paused', 'Resume'),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: outline),
+      ),
+      child: Row(
+        children: <Widget>[
+          HeroLinkIllustration(
+            inkColor: ink,
+            accentColor: accent,
+            isServing: isServing,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: AppTypography.cardTitle(ink).copyWith(fontSize: 17),
+                ),
+                const SizedBox(height: 10),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor:
+                        isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
+                  onPressed: onAction,
+                  child: Text(buttonLabel),
                 ),
-            ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditorialBottomNav extends StatelessWidget {
+  const _EditorialBottomNav({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final Color outline =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final Color active = isDark ? AppColors.darkAccent : AppColors.lightAccent;
+    final Color inactive =
+        isDark ? AppColors.darkMutedInk : AppColors.lightMutedInk;
+
+    const List<String> labels = <String>['Library', 'Devices', 'Rules'];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border(top: BorderSide(color: outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: List<Widget>.generate(labels.length, (int i) {
+              final bool selected = i == currentIndex;
+              final Color color = selected ? active : inactive;
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      EditorialNavGlyph(index: i, color: color),
+                      const SizedBox(height: 4),
+                      Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 11,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w500,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
           ),
         ),
       ),
