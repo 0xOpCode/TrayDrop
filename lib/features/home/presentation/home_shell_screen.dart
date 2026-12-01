@@ -240,11 +240,18 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    Text(
-                      'TrayDrop',
-                      style: AppTypography.displayTitle(ink),
+                    Flexible(
+                      child: Text(
+                        'TrayDrop',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.displayTitle(ink),
+                      ),
                     ),
-                    LaptopLinkPill(status: snapshot.linkStatus),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: LaptopLinkPill(status: snapshot.linkStatus),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -463,11 +470,18 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    Text(
-                      'Linux Laptop',
-                      style: AppTypography.cardTitle(ink),
+                    Flexible(
+                      child: Text(
+                        'Linux Laptop',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.cardTitle(ink),
+                      ),
                     ),
-                    LaptopLinkPill(status: snapshot.linkStatus),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: LaptopLinkPill(status: snapshot.linkStatus),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),

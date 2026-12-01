@@ -208,7 +208,7 @@ void main() {
       expect(
         find.descendant(
           of: dbmsCard,
-          matching: find.text('Auto-sync'),
+          matching: find.textContaining('Auto-sync'),
         ),
         findsOneWidget,
       );

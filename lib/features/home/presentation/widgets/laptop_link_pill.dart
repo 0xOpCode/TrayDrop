@@ -53,9 +53,13 @@ class LaptopLinkPill extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: AppTypography.monoMeta(ink).copyWith(fontSize: 12),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.monoMeta(ink).copyWith(fontSize: 12),
+            ),
           ),
         ],
       ),
