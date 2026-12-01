@@ -4,12 +4,12 @@
 
 # TrayDrop
 
-Phone-first file vault with zero-clutter on-demand desktop access and auto-sync off by default.
+Save shared files into clean folders on your phone, and open them on your laptop without cluttering your drive.
 
 [![CI Status](https://img.shields.io/github/actions/workflow/status/0xOpCode/TrayDrop/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/0xOpCode/TrayDrop/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/0xOpCode/TrayDrop?style=flat-square&logo=github&label=Release)](https://github.com/0xOpCode/TrayDrop/releases)
-[![Platform](https://img.shields.io/badge/Platform-Android%20arm64--v8a-3DDC84?style=flat-square&logo=android&logoColor=white)](#project-layout--quickstart)
-[![Core](https://img.shields.io/badge/Core-Rust%20%2B%20Flutter-DEA584?style=flat-square&logo=rust&logoColor=white)](#tech-stack)
+[![Platform](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?style=flat-square&logo=android&logoColor=white)](#project-layout--quickstart)
+[![Built With](https://img.shields.io/badge/Built_With-Flutter_%2B_Rust-DEA584?style=flat-square&logo=rust&logoColor=white)](#tech-stack)
 [![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=flat-square&logo=git&logoColor=white)](#contributing--feedback)
 
 </div>
@@ -26,34 +26,39 @@ Phone-first file vault with zero-clutter on-demand desktop access and auto-sync 
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![QUIC / mTLS](https://img.shields.io/badge/QUIC%20%2F%20mTLS-1.3-0F172A?style=for-the-badge&logo=cloudflare&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![QUIC](https://img.shields.io/badge/QUIC_&_TLS_1.3-0F172A?style=for-the-badge&logo=cloudflare&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 </div>
 
 ---
 
-## Why TrayDrop Exists & How It Works
+## Why TrayDrop
 
-Students and developers often message files to themselves on WhatsApp or dump permanent sync folders onto laptops just to open one PDF or photo. TrayDrop keeps your Android phone as the organized source of truth while desktop clients browse and stream files on demand into a temporary 500 MB LRU cache.
+Most of us end up messaging PDFs, notes, and screenshots to ourselves on WhatsApp, or turning on folder sync and watching random files pile up on our laptop.
 
-Three core mechanics drive the architecture:
+TrayDrop keeps your phone as the organized home for your files. When you need something on your laptop, you browse your phone folders and open the file right away. Nothing stays on your laptop disk unless you pin a file or turn on Auto-Sync for a specific folder.
 
-1. **Fast Native Share Ingestion:** A thin Kotlin `ShareReceiverActivity` opens in under 300ms without booting the Flutter engine, streaming `ContentUri` payloads through a 64 KB buffer with BLAKE3 hashing into `filesDir/vault/<uuid>`.
-2. **Phone-First SQLite WAL Catalog:** Rust (`traydrop_core`) indexes folders, files, devices, and sync state in SQLite WAL mode. `auto_sync_enabled` defaults to `0` (OFF), with optional per-folder Auto-Sync or single-file Pin.
-3. **Zero-Trust QUIC & Campus Wi-Fi Discovery:** Devices pair via QR or 6-character codes with 120-second tokens and communicate over mTLS 1.3 QUIC (`quinn` + `rustls`). Discovery combines UDP unicast probes, mDNS, and broadcast, falling back to USB ADB/tethering or Phone Hotspot when campus AP Client Isolation drops peer packets.
+### How It Works
+
+1. **Fast Android Share Sheet:** Share any file from WhatsApp, Gmail, or Chrome, pick a folder (like `DBMS`, `OS`, or `Inbox`), and save it in under a second without waiting for the full app to load.
+2. **Zero-Clutter Laptop Mode (Default):** View your phone folders from Linux or Windows and open files in your default PDF or image viewer. Temporary files clear out when you close TrayDrop.
+3. **Built for College and Shared Wi-Fi:** Connects over local Wi-Fi when routers allow it, and falls back to a USB cable or phone hotspot when campus Wi-Fi blocks device-to-device traffic.
+4. **Private Direct Transfers:** Pair your phone and laptop once with a QR code or 6-character code. Everything transfers directly over encrypted peer-to-peer connections with no cloud account.
 
 ---
 
 ## Roadmap
 
-| Phase | Status | Milestones |
+TrayDrop is being built Android-first, followed by the Linux and Windows desktop app:
+
+| Stage | Status | What Ships |
 | :--- | :--- | :--- |
-| **Bootstrap** | Done | Flutter Android + Rust `traydrop_core` workspace, R8 release signing, cached `arm64-v8a` CI, and ADB deploy script. |
-| **Phase 0** | Next | Campus Wi-Fi UDP unicast vs L2 client-isolation probe CLI (`traydrop_probe`) and `ShareReceiverActivity` cold-start latency benchmark. |
-| **Phase 1-2** | Planned | Rust SQLite WAL schema, BLAKE3 dedup, filename sanitizer, smart rename, `flutter_rust_bridge` v2 bindings, Kotlin Direct Share shortcuts, and mobile library UI. |
-| **Phase 3** | Planned | Rotating-HMAC discovery beacons, QR / 6-char pairing, mTLS QUIC server, and Quick Settings Tile with 15-minute idle-auto-stop Foreground Service. |
-| **Phase 4-5** | Planned | Linux (`StatusNotifierItem`, `xdg-open`) and Windows (`ShellExecute`) ephemeral desktop clients, opt-in per-folder Auto-Sync, timetable/keyword routing, file versioning, and optional blind E2EE relay. |
+| **Setup & CI** | Done | Android + Rust project template, release signing, cached `arm64-v8a` CI builds, and ADB install helper. |
+| **Phase 0** | Next | Campus Wi-Fi connectivity probe tool and native Android share sheet speed test. |
+| **Phase 1-2** | Planned | Phone file vault, duplicate file detection, smart cleanup for messy WhatsApp filenames, Android Direct Share shortcuts, and mobile folder browser. |
+| **Phase 3** | Planned | QR and short-code pairing, encrypted peer discovery and file streaming, plus an Android Quick Settings tile to toggle laptop access. |
+| **Phase 4-5** | Planned | Linux and Windows desktop clients with temporary file viewing, opt-in per-folder Auto-Sync, timetable and keyword folder suggestions, file version history, and an optional self-hosted relay for strict networks. |
 
 ---
 
@@ -61,9 +66,9 @@ Three core mechanics drive the architecture:
 
 ```text
 TrayDrop/
-├── lib/          # Flutter UI (Riverpod, GoRouter, mobile library)
-├── android/      # Kotlin ShareReceiverActivity, Direct Share, TileService
-├── rust/         # traydrop_core (SQLite WAL, BLAKE3, QUIC) & traydrop_probe
+├── lib/          # Flutter app screens and state
+├── android/      # Native Kotlin share sheet, shortcuts, and background service
+├── rust/         # Core storage, hashing, discovery, and encrypted transport
 └── docs/         # Architecture specs and implementation plans
 ```
 
@@ -73,7 +78,7 @@ Run Rust unit tests:
 cargo test --manifest-path rust/Cargo.toml
 ```
 
-Install the latest signed `arm64-v8a` APK from [GitHub Releases](https://github.com/0xOpCode/TrayDrop/releases) or [Actions artifacts](https://github.com/0xOpCode/TrayDrop/actions/workflows/ci.yml) (`./install-latest-apk.sh` automates this over ADB):
+Download and install the latest signed `arm64-v8a` APK over ADB from [GitHub Releases](https://github.com/0xOpCode/TrayDrop/releases) or [Actions artifacts](https://github.com/0xOpCode/TrayDrop/actions/workflows/ci.yml):
 
 ```bash
 gh run download -R 0xOpCode/TrayDrop -n traydrop-arm64-apk && adb install -r -d app-arm64-v8a-release.apk
@@ -83,7 +88,7 @@ gh run download -R 0xOpCode/TrayDrop -n traydrop-arm64-apk && adb install -r -d 
 
 ## Contributing & Feedback
 
-TrayDrop is open for contributions, bug reports, campus Wi-Fi isolation test logs, and feature ideas. Thank you to everyone testing builds on real devices and reporting network behavior.
+TrayDrop is open source and early in development. Pull requests, bug reports, UI suggestions, and campus Wi-Fi test results all help shape the app. Thank you to everyone who tries a build, shares feedback, or contributes code to help make this a fast daily tool.
 
 - Open an issue or pull request on [GitHub](https://github.com/0xOpCode/TrayDrop/issues).
-- Check `DEVNOTES.md` for local build notes and troubleshooting.
+- Check [docs/specs/traydrop-architecture-spec.md](docs/specs/traydrop-architecture-spec.md) and [DEVNOTES.md](DEVNOTES.md) for technical architecture and build notes.
