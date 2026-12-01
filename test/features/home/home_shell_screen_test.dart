@@ -47,6 +47,13 @@ class _StubHomeRepository implements HomeRepository {
       enabled: enabled,
     );
   }
+
+  @override
+  Future<Result<LaptopLinkStatus, AppFailure>> setLinkStatus(
+    LaptopLinkStatus status,
+  ) {
+    return _delegate.setLinkStatus(status);
+  }
 }
 
 Widget _buildTestApp({required HomeRepository repository}) {
@@ -72,7 +79,7 @@ void _setMobileViewport(WidgetTester tester) {
 
 void main() {
   group('HomeShellScreen', () {
-    testWidgets('renders TrayDrop, link pill, recent strip, and 5 cards', (
+    testWidgets('renders editorial layout with 4 folders and recent drops', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
@@ -83,57 +90,51 @@ void main() {
 
       expect(find.text('TrayDrop'), findsOneWidget);
       expect(find.byType(LaptopLinkPill), findsOneWidget);
-      expect(find.text('Idle'), findsOneWidget);
+      expect(find.text('Linux Laptop · Ready'), findsOneWidget);
+      expect(find.text('Local session idle'), findsOneWidget);
+      expect(find.text('Serve'), findsOneWidget);
+      expect(find.text('SUBJECTS'), findsOneWidget);
+      expect(find.byType(FolderCard), findsNWidgets(4));
+      expect(find.text('RECENT DROPS'), findsOneWidget);
       expect(find.byType(RecentFilesStrip), findsOneWidget);
-      expect(find.byType(FolderCard), findsNWidgets(5));
-      expect(find.text('Auto-Sync: OFF'), findsNWidgets(5));
+      expect(find.text('DBMS_Unit3_2026-12-01.pdf'), findsOneWidget);
+      expect(find.text('Library'), findsOneWidget);
+      expect(find.text('Devices'), findsOneWidget);
+      expect(find.text('Rules'), findsOneWidget);
     });
 
-    testWidgets('renders Serving on LAN and Paused link statuses', (
-      WidgetTester tester,
-    ) async {
-      const HomeSnapshot servingSnapshot = HomeSnapshot(
-        linkStatus: LaptopLinkStatus.servingOnLan,
-        folders: <FolderSummary>[],
-        recentFiles: <RecentFileItem>[],
-      );
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          repository: _StubHomeRepository(
-            onLoad: () async =>
-                const Ok<HomeSnapshot, AppFailure>(servingSnapshot),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Serving on LAN'), findsOneWidget);
-
-      const HomeSnapshot pausedSnapshot = HomeSnapshot(
-        linkStatus: LaptopLinkStatus.paused,
-        folders: <FolderSummary>[],
-        recentFiles: <RecentFileItem>[],
-      );
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          repository: _StubHomeRepository(
-            onLoad: () async =>
-                const Ok<HomeSnapshot, AppFailure>(pausedSnapshot),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Paused'), findsOneWidget);
-    });
-
-    testWidgets('filters folders by search query and restores on clear', (
+    testWidgets('tapping Serve and Pause transitions link status', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Serve'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Serving on LAN'), findsWidgets);
+      expect(find.text('Pause'), findsOneWidget);
+
+      await tester.tap(find.text('Pause'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Session paused'), findsWidgets);
+      expect(find.text('Resume'), findsOneWidget);
+    });
+
+    testWidgets('filters folders by search toggle and restores on clear', (
+      WidgetTester tester,
+    ) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Search subjects'));
       await tester.pumpAndSettle();
 
       final Finder searchField = find.byType(TextField).first;
@@ -152,10 +153,10 @@ void main() {
       await tester.enterText(searchField, '');
       await tester.pumpAndSettle();
 
-      expect(find.byType(FolderCard), findsNWidgets(5));
+      expect(find.byType(FolderCard), findsNWidgets(4));
     });
 
-    testWidgets('creates a folder via FAB and CreateFolderSheet', (
+    testWidgets('creates a folder via + New and CreateFolderSheet', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
@@ -164,7 +165,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.text('+ New'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CreateFolderSheet), findsOneWidget);
@@ -176,19 +177,15 @@ void main() {
       await tester.enterText(sheetInput, 'AI');
       await tester.pumpAndSettle();
 
-      final Finder submitButton = find.descendant(
-        of: find.byType(CreateFolderSheet),
-        matching: find.byType(FilledButton),
-      );
-      await tester.tap(submitButton);
+      await tester.tap(find.text('Create folder'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CreateFolderSheet), findsNothing);
       expect(find.text('AI'), findsOneWidget);
-      expect(find.byType(FolderCard), findsNWidgets(6));
+      expect(find.byType(FolderCard), findsNWidgets(5));
     });
 
-    testWidgets('toggles auto-sync via badge tap and confirmation sheet', (
+    testWidgets('tapping FolderCard enables Auto-sync via sheet', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
@@ -197,19 +194,49 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final Finder offBadge = find.text('Auto-Sync: OFF').first;
-      await tester.ensureVisible(offBadge);
-      await tester.tap(offBadge);
+      final Finder dbmsCard = find.ancestor(
+        of: find.text('DBMS'),
+        matching: find.byType(FolderCard),
+      );
+      await tester.ensureVisible(dbmsCard);
+      await tester.tap(dbmsCard);
       await tester.pumpAndSettle();
 
-      final Finder confirmButton = find.byType(FilledButton).last;
-      await tester.tap(confirmButton);
+      await tester.tap(find.text('Enable Auto-sync'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Auto-Sync: ON'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: dbmsCard,
+          matching: find.text('Auto-sync'),
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('shows loading state while Completer is pending', (
+    testWidgets('switches bottom nav tabs to Devices and Rules', (
+      WidgetTester tester,
+    ) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Devices'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FolderCard), findsNothing);
+
+      await tester.tap(find.text('Rules'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FolderCard), findsNothing);
+
+      await tester.tap(find.text('Library'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FolderCard), findsNWidgets(4));
+    });
+
+    testWidgets('shows LinearProgressIndicator while Completer is pending', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
@@ -223,15 +250,16 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
 
       final Result<HomeSnapshot, AppFailure> loaded =
           await InMemoryHomeRepository().loadHome();
       completer.complete(loaded);
       await tester.pumpAndSettle();
 
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byType(FolderCard), findsNWidgets(5));
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(FolderCard), findsNWidgets(4));
     });
 
     testWidgets('shows error state and recovers on Retry', (
@@ -261,12 +289,13 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(FolderCard), findsNWidgets(5));
+      expect(find.byType(FolderCard), findsNWidgets(4));
     });
 
     testWidgets('shows empty folders state when no folders exist', (
       WidgetTester tester,
     ) async {
+      _setMobileViewport(tester);
       const HomeSnapshot emptySnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.idle,
         folders: <FolderSummary>[],

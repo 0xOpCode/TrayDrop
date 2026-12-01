@@ -1,182 +1,155 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:traydrop/core/result.dart';
-import 'package:traydrop/features/home/application/home_controller.dart';
-import 'package:traydrop/features/home/domain/home_models.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Bottom sheet for creating a new TrayDrop folder with name and color swatch.
-class CreateFolderSheet extends ConsumerStatefulWidget {
-  const CreateFolderSheet({super.key});
+class CreateFolderSheet extends StatefulWidget {
+  const CreateFolderSheet({
+    super.key,
+    required this.onCreate,
+  });
+
+  final Future<void> Function({
+    required String name,
+    required String colorHex,
+    required String iconName,
+  }) onCreate;
 
   @override
-  ConsumerState<CreateFolderSheet> createState() => _CreateFolderSheetState();
+  State<CreateFolderSheet> createState() => _CreateFolderSheetState();
 }
 
-class _CreateFolderSheetState extends ConsumerState<CreateFolderSheet> {
-  static const List<String> _colorSwatches = <String>[
-    '#2563EB',
-    '#0D9488',
-    '#D97706',
-    '#DC2626',
-    '#7C3AED',
-    '#059669',
-  ];
-
-  final TextEditingController _nameController = TextEditingController();
-  String _selectedColorHex = _colorSwatches.first;
-  String? _errorMessage;
+class _CreateFolderSheetState extends State<CreateFolderSheet> {
+  final TextEditingController _controller = TextEditingController();
+  String _selectedColorHex = '#C97349';
   bool _submitting = false;
+
+  static const List<String> _swatches = <String>[
+    '#C97349',
+    '#2E7D5B',
+    '#232B35',
+    '#B57A2E',
+    '#6B5B95',
+  ];
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    final String trimmed = _nameController.text.trim();
-    if (trimmed.isEmpty) {
-      setState(() {
-        _errorMessage = 'Enter a folder name.';
-      });
+    final String name = _controller.text.trim();
+    if (name.isEmpty || _submitting) {
       return;
     }
-
-    setState(() {
-      _submitting = true;
-      _errorMessage = null;
-    });
-
-    final Result<FolderSummary, AppFailure> result =
-        await ref.read(homeControllerProvider.notifier).createFolder(
-              name: trimmed,
-              colorHex: _selectedColorHex,
-            );
-
-    if (!mounted) {
-      return;
-    }
-
-    switch (result) {
-      case Ok<FolderSummary, AppFailure>():
-        Navigator.of(context).pop();
-      case Err<FolderSummary, AppFailure>(:final AppFailure failure):
-        setState(() {
-          _submitting = false;
-          _errorMessage = failure.message;
-        });
+    setState(() => _submitting = true);
+    await widget.onCreate(
+      name: name,
+      colorHex: _selectedColorHex,
+      iconName: 'folder',
+    );
+    if (mounted) {
+      Navigator.of(context).pop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final AppSpacingTokens spacing = AppSpacingTokens.of(context);
-    final EdgeInsets viewInsets = MediaQuery.of(context).viewInsets;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color surface =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final Color accent = isDark ? AppColors.darkAccent : AppColors.lightAccent;
+    final Color outline =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          spacing.lg,
-          spacing.lg,
-          spacing.lg,
-          spacing.lg + viewInsets.bottom,
-        ),
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Container(
+        color: surface,
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'New folder',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              'New subject',
+              style: AppTypography.cardTitle(ink).copyWith(fontSize: 22),
             ),
-            SizedBox(height: spacing.md),
+            const SizedBox(height: 16),
             TextField(
-              controller: _nameController,
+              controller: _controller,
               autofocus: true,
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) async {
-                await _submit();
-              },
-              decoration: const InputDecoration(
-                labelText: 'Folder name',
-                hintText: 'e.g. Receipts, Travel, Notes',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: spacing.md),
-            Text(
-              'Accent color',
-              style: theme.textTheme.labelLarge,
-            ),
-            SizedBox(height: spacing.sm),
-            Wrap(
-              spacing: spacing.sm,
-              children: _colorSwatches.map((String hex) {
-                final bool selected = hex == _selectedColorHex;
-                final Color swatchColor = _parseHex(hex);
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedColorHex = hex;
-                    });
-                  },
-                  child: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: swatchColor,
-                      shape: BoxShape.circle,
-                      border: selected
-                          ? Border.all(
-                              color: theme.colorScheme.onSurface,
-                              width: 2.5,
-                            )
-                          : null,
-                    ),
-                    child: selected
-                        ? const Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 18,
-                          )
-                        : null,
-                  ),
-                );
-              }).toList(),
-            ),
-            if (_errorMessage != null) ...<Widget>[
-              SizedBox(height: spacing.md),
-              Text(
-                _errorMessage!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                hintText: 'Subject or folder name',
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: outline),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: accent, width: 1.5),
                 ),
               ),
-            ],
-            SizedBox(height: spacing.lg),
+            ),
+            const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                TextButton(
-                  onPressed: _submitting
-                      ? null
-                      : () {
-                          Navigator.of(context).pop();
-                        },
-                  child: const Text('Cancel'),
+                for (final String hex in _swatches) ...<Widget>[
+                  GestureDetector(
+                    onTap: () => setState(() => _selectedColorHex = hex),
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: _parseHex(hex),
+                        shape: BoxShape.circle,
+                        border: _selectedColorHex == hex
+                            ? Border.all(color: ink, width: 2)
+                            : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: ink,
+                      side: BorderSide(color: outline),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
                 ),
-                SizedBox(width: spacing.sm),
-                FilledButton(
-                  onPressed: _submitting
-                      ? null
-                      : () async {
-                          await _submit();
-                        },
-                  child: Text(_submitting ? 'Creating...' : 'Create folder'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: surface,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _submitting ? null : _submit,
+                    child: const Text('Create folder'),
+                  ),
                 ),
               ],
             ),
@@ -188,7 +161,6 @@ class _CreateFolderSheetState extends ConsumerState<CreateFolderSheet> {
 
   Color _parseHex(String hex) {
     final String cleaned = hex.replaceFirst('#', '');
-    final int value = int.tryParse('FF$cleaned', radix: 16) ?? 0xFF2563EB;
-    return Color(value);
+    return Color(int.parse('FF$cleaned', radix: 16));
   }
 }

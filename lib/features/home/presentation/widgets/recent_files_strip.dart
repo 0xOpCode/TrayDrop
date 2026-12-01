@@ -1,124 +1,87 @@
 import 'package:flutter/material.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
+import 'package:traydrop/features/home/presentation/widgets/editorial_artwork.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Displays a horizontal strip of recent files or a concise empty placeholder.
 class RecentFilesStrip extends StatelessWidget {
   const RecentFilesStrip({
-    required this.files,
     super.key,
+    required this.files,
   });
 
   final List<RecentFileItem> files;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
-    final AppSpacingTokens spacing = AppSpacingTokens.of(context);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final Color mutedInk =
+        isDark ? AppColors.darkMutedInk : AppColors.lightMutedInk;
+    final Color outline =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
 
     if (files.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: spacing.md,
-          vertical: spacing.md,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: outline),
         ),
         child: Text(
-          'No recent files yet',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.darkMutedInk : AppColors.lightMutedInk,
+          'No recent drops yet',
+          style: TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 13,
+            color: mutedInk,
           ),
         ),
       );
     }
 
-    return SizedBox(
-      height: 88,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: files.length,
-        separatorBuilder: (BuildContext context, int index) =>
-            SizedBox(width: spacing.sm),
-        itemBuilder: (BuildContext context, int index) {
-          final RecentFileItem item = files[index];
-          return Container(
-            width: 184,
-            padding: EdgeInsets.all(spacing.sm + 2),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : AppColors.lightCard,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      children: <Widget>[
+        for (int i = 0; i < files.length; i++) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               children: <Widget>[
-                Text(
-                  item.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                EditorialDocGlyph(inkColor: ink),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        files[i].displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.monoMeta(ink),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${_formatSize(files[i].sizeBytes)} \u00b7 '
+                        '${_formatRelativeTime(files[i].createdAt)}',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 12,
+                          color: mutedInk,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Row(
-                  children: <Widget>[
-                    Flexible(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: spacing.xs + 2,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: (isDark
-                                  ? AppColors.darkAccent
-                                  : AppColors.lightAccent)
-                              .withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          item.folderName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: isDark
-                                ? AppColors.darkAccent
-                                : AppColors.lightAccent,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: spacing.xs),
-                    Text(
-                      _formatBytes(item.sizeBytes),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDark
-                            ? AppColors.darkMutedInk
-                            : AppColors.lightMutedInk,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
-          );
-        },
-      ),
+          ),
+          if (i < files.length - 1)
+            Divider(height: 1, thickness: 1, color: outline),
+        ],
+      ],
     );
   }
 
-  String _formatBytes(int bytes) {
+  String _formatSize(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
     }
@@ -127,10 +90,20 @@ class RecentFilesStrip extends StatelessWidget {
       return '${kb.toStringAsFixed(0)} KB';
     }
     final double mb = kb / 1024;
-    if (mb < 1024) {
-      return '${mb.toStringAsFixed(1)} MB';
+    return '${mb.toStringAsFixed(1)} MB';
+  }
+
+  String _formatRelativeTime(DateTime createdAt) {
+    final Duration diff = DateTime.now().difference(createdAt);
+    if (diff.inMinutes < 1) {
+      return 'just now';
     }
-    final double gb = mb / 1024;
-    return '${gb.toStringAsFixed(1)} GB';
+    if (diff.inMinutes < 60) {
+      return '${diff.inMinutes}m ago';
+    }
+    if (diff.inHours < 24) {
+      return '${diff.inHours}h ago';
+    }
+    return '${diff.inDays}d ago';
   }
 }

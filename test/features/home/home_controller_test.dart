@@ -11,12 +11,14 @@ class _FailingHomeRepository implements HomeRepository {
     this.failLoad = false,
     this.failCreate = false,
     this.failToggle = false,
+    this.failSetLinkStatus = false,
     HomeRepository? delegate,
   }) : _delegate = delegate ?? InMemoryHomeRepository();
 
   final bool failLoad;
   final bool failCreate;
   final bool failToggle;
+  final bool failSetLinkStatus;
   final HomeRepository _delegate;
 
   @override
@@ -57,6 +59,18 @@ class _FailingHomeRepository implements HomeRepository {
       enabled: enabled,
     );
   }
+
+  @override
+  Future<Result<LaptopLinkStatus, AppFailure>> setLinkStatus(
+    LaptopLinkStatus status,
+  ) async {
+    if (failSetLinkStatus) {
+      return const Err<LaptopLinkStatus, AppFailure>(
+        UnexpectedFailure('Failed to update link status'),
+      );
+    }
+    return _delegate.setLinkStatus(status);
+  }
 }
 
 void main() {
@@ -75,7 +89,7 @@ void main() {
       expect(snapshot.linkStatus, LaptopLinkStatus.idle);
       expect(
         snapshot.folders.map((FolderSummary f) => f.name).toList(),
-        <String>['Inbox', 'DBMS', 'OS', 'CN', 'DSA'],
+        <String>['DBMS', 'Operating Systems', 'Computer Networks', 'Inbox'],
       );
       for (final FolderSummary folder in snapshot.folders) {
         expect(folder.autoSyncEnabled, isFalse);
@@ -194,6 +208,60 @@ void main() {
       }
     });
 
+    test(
+      'setLinkStatus transitions between serving, paused, and idle',
+      () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(homeControllerProvider.future);
+      final HomeController controller =
+          container.read(homeControllerProvider.notifier);
+
+      await controller.setLinkStatus(LaptopLinkStatus.servingOnLan);
+      expect(
+        container.read(homeControllerProvider).valueOrNull?.linkStatus,
+        LaptopLinkStatus.servingOnLan,
+      );
+
+      await controller.setLinkStatus(LaptopLinkStatus.paused);
+      expect(
+        container.read(homeControllerProvider).valueOrNull?.linkStatus,
+        LaptopLinkStatus.paused,
+      );
+
+      await controller.setLinkStatus(LaptopLinkStatus.idle);
+      expect(
+        container.read(homeControllerProvider).valueOrNull?.linkStatus,
+        LaptopLinkStatus.idle,
+      );
+    });
+
+    test('setLinkStatus handles Err without mutating linkStatus', () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          homeRepositoryProvider.overrideWithValue(
+            _FailingHomeRepository(failSetLinkStatus: true),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(homeControllerProvider.future);
+      await container
+          .read(homeControllerProvider.notifier)
+          .setLinkStatus(LaptopLinkStatus.servingOnLan);
+
+      expect(
+        container.read(homeControllerProvider).valueOrNull?.linkStatus,
+        LaptopLinkStatus.idle,
+      );
+    });
+
     test('filteredFoldersProvider filters by search query', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
@@ -213,7 +281,7 @@ void main() {
       container.read(homeSearchQueryProvider.notifier).state = '';
       final List<FolderSummary> restored =
           container.read(filteredFoldersProvider);
-      expect(restored.length, 5);
+      expect(restored.length, 4);
     });
 
     test('initial loadHome returning Err yields AsyncError', () async {

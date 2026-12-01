@@ -2,50 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Displays the current laptop LAN link status as a compact pill.
 class LaptopLinkPill extends StatelessWidget {
   const LaptopLinkPill({
-    required this.status,
     super.key,
+    required this.status,
   });
 
   final LaptopLinkStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
-    final AppSpacingTokens spacing = AppSpacingTokens.of(context);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color background =
+        isDark ? const Color(0xFF1C1B19) : const Color(0xFFF0EEE6);
+    final Color border =
+        isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final Color ink = isDark ? AppColors.darkInk : AppColors.lightInk;
 
     final (String label, Color dotColor) = switch (status) {
       LaptopLinkStatus.idle => (
-          'Idle',
-          isDark ? AppColors.darkMutedInk : AppColors.lightMutedInk,
+          'Linux Laptop \u00b7 Ready',
+          isDark ? AppColors.darkAccent : AppColors.lightAccent,
         ),
       LaptopLinkStatus.servingOnLan => (
           'Serving on LAN',
-          AppColors.statusServing,
+          isDark ? AppColors.statusServingDark : AppColors.statusServing,
         ),
       LaptopLinkStatus.paused => (
-          'Paused',
+          'Session paused',
           AppColors.statusPaused,
         ),
     };
 
-    final Color surfaceColor =
-        isDark ? AppColors.darkCard : AppColors.lightCard;
-    final Color borderColor =
-        isDark ? AppColors.darkOutline : AppColors.lightOutline;
-
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: spacing.sm + 2,
-        vertical: spacing.xs + 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: background,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -58,12 +52,10 @@ class LaptopLinkPill extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          SizedBox(width: spacing.xs + 2),
+          const SizedBox(width: 8),
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.monoMeta(ink).copyWith(fontSize: 12),
           ),
         ],
       ),

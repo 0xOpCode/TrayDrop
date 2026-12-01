@@ -13,4 +13,8 @@ abstract interface class HomeRepository {
     required String folderId,
     required bool enabled,
   });
+
+  Future<Result<LaptopLinkStatus, AppFailure>> setLinkStatus(
+    LaptopLinkStatus status,
+  );
 }

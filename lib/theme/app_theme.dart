@@ -3,22 +3,38 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
+  // Light ("Warm Paper")
   static const Color lightSurface = Color(0xFFFAF9F5);
-  static const Color lightInk = Color(0xFF232B35);
+  static const Color lightCard = Color(0xFFF0EEE6);
+  static const Color lightCardWarm = Color(0xFFF5F4ED);
+  static const Color lightSurfaceVariant = Color(0xFFEBDBBC);
+  static const Color lightInk = Color(0xFF141413);
+  static const Color lightMutedInk = Color(0xFF5E5D59);
+  static const Color lightTertiaryInk = Color(0xFF87867F);
+  static const Color lightOutline = Color(0xFFE5E2D7);
+  static const Color lightOutlineStrong = Color(0xFFD8CFC0);
   static const Color lightAccent = Color(0xFFC97349);
-  static const Color lightCard = Color(0xFFF3F0E8);
-  static const Color lightMutedInk = Color(0xFF5F6873);
-  static const Color lightOutline = Color(0xFFE2DDD2);
+  static const Color lightAccentDeep = Color(0xFFB85F36);
 
+  // Dark ("Warm Charcoal Study")
   static const Color darkSurface = Color(0xFF141413);
-  static const Color darkInk = Color(0xFFF4F1EA);
+  static const Color darkCard = Color(0xFF1C1B19);
+  static const Color darkCardWarm = Color(0xFF181715);
+  static const Color darkSurfaceVariant = Color(0xFF252420);
+  static const Color darkInk = Color(0xFFFAF9F5);
+  static const Color darkMutedInk = Color(0xFF9E9C94);
+  static const Color darkTertiaryInk = Color(0xFF6E6C65);
+  static const Color darkOutline = Color(0xFF2B2A26);
+  static const Color darkOutlineStrong = Color(0xFF3D3B35);
   static const Color darkAccent = Color(0xFFD97757);
-  static const Color darkCard = Color(0xFF1F1E1C);
-  static const Color darkMutedInk = Color(0xFFB5B0A6);
-  static const Color darkOutline = Color(0xFF31302D);
+  static const Color darkAccentDeep = Color(0xFFE38A6D);
 
-  static const Color statusServing = Color(0xFF2E7D5B);
+  // Semantic accents
+  static const Color statusServing = Color(0xFF5E7245);
+  static const Color statusServingDark = Color(0xFF788C5D);
   static const Color statusPaused = Color(0xFFB57A2E);
+  static const Color statusError = Color(0xFFB24F70);
+  static const Color statusErrorDark = Color(0xFFC46686);
 }
 
 @immutable
@@ -77,6 +93,116 @@ class AppSpacingTokens extends ThemeExtension<AppSpacingTokens> {
   }
 }
 
+abstract final class AppTypography {
+  static TextStyle displayTitle(Color color) {
+    return TextStyle(
+      fontFamily: 'Newsreader',
+      fontSize: 34,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.7,
+      height: 1.1,
+      color: color,
+    );
+  }
+
+  static TextStyle cardTitle(Color color) {
+    return TextStyle(
+      fontFamily: 'Newsreader',
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.2,
+      height: 1.25,
+      color: color,
+    );
+  }
+
+  static TextStyle monoEyebrow(Color color) {
+    return TextStyle(
+      fontFamily: 'JetBrainsMono',
+      fontSize: 11.5,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 1.1,
+      height: 1.3,
+      color: color,
+    );
+  }
+
+  static TextStyle monoMeta(Color color) {
+    return TextStyle(
+      fontFamily: 'JetBrainsMono',
+      fontSize: 13.5,
+      fontWeight: FontWeight.w500,
+      height: 1.35,
+      color: color,
+    );
+  }
+
+  static TextTheme textTheme(Color primary, Color secondary) {
+    return TextTheme(
+      displayLarge: TextStyle(
+        fontFamily: 'Newsreader',
+        fontSize: 34,
+        fontWeight: FontWeight.w500,
+        letterSpacing: -0.7,
+        height: 1.1,
+        color: primary,
+      ),
+      headlineMedium: TextStyle(
+        fontFamily: 'Newsreader',
+        fontSize: 24,
+        fontWeight: FontWeight.w500,
+        letterSpacing: -0.4,
+        height: 1.2,
+        color: primary,
+      ),
+      titleLarge: TextStyle(
+        fontFamily: 'Newsreader',
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+        letterSpacing: -0.2,
+        height: 1.25,
+        color: primary,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        height: 1.35,
+        color: primary,
+      ),
+      bodyLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
+        color: primary,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
+        color: secondary,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        height: 1.3,
+        color: primary,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: 'JetBrainsMono',
+        fontSize: 11.5,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 1.1,
+        height: 1.3,
+        color: secondary,
+      ),
+    );
+  }
+}
+
 abstract final class AppTheme {
   static ThemeData light() {
     const ColorScheme colorScheme = ColorScheme.light(
@@ -84,19 +210,32 @@ abstract final class AppTheme {
       onPrimary: AppColors.lightSurface,
       secondary: AppColors.lightAccent,
       onSecondary: AppColors.lightSurface,
+      error: AppColors.statusError,
+      onError: AppColors.lightSurface,
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightInk,
       onSurfaceVariant: AppColors.lightMutedInk,
-      surfaceContainerLow: AppColors.lightCard,
+      surfaceContainerLow: AppColors.lightCardWarm,
       surfaceContainer: AppColors.lightCard,
+      surfaceContainerHigh: AppColors.lightSurfaceVariant,
       outline: AppColors.lightOutline,
-      outlineVariant: AppColors.lightOutline,
+      outlineVariant: AppColors.lightOutlineStrong,
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.lightSurface,
+      textTheme: AppTypography.textTheme(
+        AppColors.lightInk,
+        AppColors.lightMutedInk,
+      ),
+      dividerColor: AppColors.lightOutline,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightSurface,
         foregroundColor: AppColors.lightInk,
@@ -142,19 +281,32 @@ abstract final class AppTheme {
       onPrimary: AppColors.darkSurface,
       secondary: AppColors.darkAccent,
       onSecondary: AppColors.darkSurface,
+      error: AppColors.statusErrorDark,
+      onError: AppColors.darkSurface,
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkInk,
       onSurfaceVariant: AppColors.darkMutedInk,
-      surfaceContainerLow: AppColors.darkCard,
+      surfaceContainerLow: AppColors.darkCardWarm,
       surfaceContainer: AppColors.darkCard,
+      surfaceContainerHigh: AppColors.darkSurfaceVariant,
       outline: AppColors.darkOutline,
-      outlineVariant: AppColors.darkOutline,
+      outlineVariant: AppColors.darkOutlineStrong,
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.darkSurface,
+      textTheme: AppTypography.textTheme(
+        AppColors.darkInk,
+        AppColors.darkMutedInk,
+      ),
+      dividerColor: AppColors.darkOutline,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkSurface,
         foregroundColor: AppColors.darkInk,

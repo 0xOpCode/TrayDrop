@@ -17,7 +17,7 @@ class InMemoryHomeRepository implements HomeRepository {
 
   final List<FolderSummary> _folders;
   final List<RecentFileItem> _recentFiles;
-  final LaptopLinkStatus _linkStatus;
+  LaptopLinkStatus _linkStatus;
 
   @override
   Future<Result<HomeSnapshot, AppFailure>> loadHome() async {
@@ -87,52 +87,51 @@ class InMemoryHomeRepository implements HomeRepository {
     return Ok<FolderSummary, AppFailure>(updated);
   }
 
+  @override
+  Future<Result<LaptopLinkStatus, AppFailure>> setLinkStatus(
+    LaptopLinkStatus status,
+  ) async {
+    _linkStatus = status;
+    return Ok<LaptopLinkStatus, AppFailure>(_linkStatus);
+  }
+
   static List<FolderSummary> _defaultFolders() {
     final DateTime baseTime = DateTime(2026, 12, 1, 10, 0);
     return <FolderSummary>[
       FolderSummary(
-        id: 'inbox',
-        name: 'Inbox',
-        iconName: 'inbox',
-        colorHex: '#4F46E5',
-        fileCount: 3,
+        id: 'dbms',
+        name: 'DBMS',
+        iconName: 'storage',
+        colorHex: '#C97349',
+        fileCount: 14,
         lastUsedAt: baseTime,
         autoSyncEnabled: false,
       ),
       FolderSummary(
-        id: 'dbms',
-        name: 'DBMS',
-        iconName: 'storage',
-        colorHex: '#0EA5E9',
-        fileCount: 4,
+        id: 'os',
+        name: 'Operating Systems',
+        iconName: 'memory',
+        colorHex: '#5E7245',
+        fileCount: 9,
         lastUsedAt: baseTime.subtract(const Duration(hours: 2)),
         autoSyncEnabled: false,
       ),
       FolderSummary(
-        id: 'os',
-        name: 'OS',
-        iconName: 'memory',
-        colorHex: '#10B981',
-        fileCount: 2,
+        id: 'cn',
+        name: 'Computer Networks',
+        iconName: 'lan',
+        colorHex: '#5683B2',
+        fileCount: 6,
         lastUsedAt: baseTime.subtract(const Duration(hours: 5)),
         autoSyncEnabled: false,
       ),
       FolderSummary(
-        id: 'cn',
-        name: 'CN',
-        iconName: 'lan',
-        colorHex: '#F59E0B',
+        id: 'inbox',
+        name: 'Inbox',
+        iconName: 'inbox',
+        colorHex: '#87867F',
         fileCount: 3,
         lastUsedAt: baseTime.subtract(const Duration(days: 1)),
-        autoSyncEnabled: false,
-      ),
-      FolderSummary(
-        id: 'dsa',
-        name: 'DSA',
-        iconName: 'account_tree',
-        colorHex: '#EC4899',
-        fileCount: 5,
-        lastUsedAt: baseTime.subtract(const Duration(days: 2)),
         autoSyncEnabled: false,
       ),
     ];
@@ -143,30 +142,30 @@ class InMemoryHomeRepository implements HomeRepository {
     return <RecentFileItem>[
       RecentFileItem(
         id: 'file_1',
-        folderId: 'inbox',
-        folderName: 'Inbox',
-        displayName: 'lecture_notes_week12.pdf',
+        folderId: 'dbms',
+        folderName: 'DBMS',
+        displayName: 'DBMS_Unit3_2026-12-01.pdf',
         mimeType: 'application/pdf',
-        sizeBytes: 1450200,
-        createdAt: baseTime.subtract(const Duration(minutes: 15)),
+        sizeBytes: 2516582,
+        createdAt: baseTime.subtract(const Duration(minutes: 2)),
       ),
       RecentFileItem(
         id: 'file_2',
-        folderId: 'dbms',
-        folderName: 'DBMS',
-        displayName: 'b_plus_tree_diagram.png',
-        mimeType: 'image/png',
-        sizeBytes: 482100,
-        createdAt: baseTime.subtract(const Duration(hours: 2)),
+        folderId: 'os',
+        folderName: 'Operating Systems',
+        displayName: 'OS_Deadlocks_Notes.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1153434,
+        createdAt: baseTime.subtract(const Duration(hours: 1)),
       ),
       RecentFileItem(
         id: 'file_3',
-        folderId: 'os',
-        folderName: 'OS',
-        displayName: 'process_scheduling_lab.c',
-        mimeType: 'text/x-c',
-        sizeBytes: 18432,
-        createdAt: baseTime.subtract(const Duration(hours: 5)),
+        folderId: 'cn',
+        folderName: 'Computer Networks',
+        displayName: 'CN_TCP_Congestion.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 860160,
+        createdAt: baseTime.subtract(const Duration(days: 1)),
       ),
     ];
   }
