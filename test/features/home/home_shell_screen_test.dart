@@ -92,7 +92,8 @@ void main() {
       await tester.pumpWidget(
         _buildTestApp(
           repository: _StubHomeRepository(
-            onLoad: () async => Ok<HomeSnapshot, AppFailure>(servingSnapshot),
+            onLoad: () async =>
+                const Ok<HomeSnapshot, AppFailure>(servingSnapshot),
           ),
         ),
       );
@@ -108,7 +109,8 @@ void main() {
       await tester.pumpWidget(
         _buildTestApp(
           repository: _StubHomeRepository(
-            onLoad: () async => Ok<HomeSnapshot, AppFailure>(pausedSnapshot),
+            onLoad: () async =>
+                const Ok<HomeSnapshot, AppFailure>(pausedSnapshot),
           ),
         ),
       );
@@ -252,7 +254,8 @@ void main() {
       await tester.pumpWidget(
         _buildTestApp(
           repository: _StubHomeRepository(
-            onLoad: () async => Ok<HomeSnapshot, AppFailure>(emptySnapshot),
+            onLoad: () async =>
+                const Ok<HomeSnapshot, AppFailure>(emptySnapshot),
           ),
         ),
       );
