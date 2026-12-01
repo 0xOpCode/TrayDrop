@@ -64,10 +64,9 @@ Widget _buildTestApp({required HomeRepository repository}) {
 
 void main() {
   group('HomeShellScreen', () {
-    testWidgets(
-      'renders TrayDrop, LaptopLinkPill, RecentFilesStrip, and FolderCards '
-      'with Auto-Sync: OFF',
-      (WidgetTester tester) async {
+    testWidgets('renders TrayDrop, link pill, recent strip, and 5 cards', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestApp(repository: InMemoryHomeRepository()),
       );
@@ -241,9 +240,9 @@ void main() {
       expect(find.byType(FolderCard), findsNWidgets(5));
     });
 
-    testWidgets(
-      'shows empty folders state when repository returns no folders',
-      (WidgetTester tester) async {
+    testWidgets('shows empty folders state when no folders exist', (
+      WidgetTester tester,
+    ) async {
       final HomeSnapshot emptySnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.idle,
         folders: const <FolderSummary>[],

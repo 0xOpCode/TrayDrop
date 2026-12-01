@@ -63,9 +63,7 @@ class _FailingHomeRepository implements HomeRepository {
 
 void main() {
   group('HomeController', () {
-    test(
-      'loads initial seeded folders with autoSyncEnabled false and idle status',
-      () async {
+    test('loads seeded folders with autoSync false and idle status', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
@@ -167,9 +165,7 @@ void main() {
       expect(updatedTarget.autoSyncEnabled, isTrue);
     });
 
-    test(
-      'toggleFolderAutoSync handles Err failure without mutating state',
-      () async {
+    test('toggleFolderAutoSync handles Err without mutating state', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(
@@ -200,9 +196,7 @@ void main() {
       }
     });
 
-    test(
-      'filteredFoldersProvider filters folders by homeSearchQueryProvider',
-      () async {
+    test('filteredFoldersProvider filters by search query', () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
