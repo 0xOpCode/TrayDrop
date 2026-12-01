@@ -32,7 +32,8 @@ class LaptopLinkPill extends StatelessWidget {
         ),
     };
 
-    final Color surfaceColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final Color surfaceColor =
+        isDark ? AppColors.darkCard : AppColors.lightCard;
     final Color borderColor =
         isDark ? AppColors.darkOutline : AppColors.lightOutline;
 

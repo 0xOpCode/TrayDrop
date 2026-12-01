@@ -37,11 +37,8 @@ class HomeController extends AutoDisposeAsyncNotifier<HomeSnapshot> {
     required bool enabled,
   }) async {
     final HomeRepository repository = ref.read(homeRepositoryProvider);
-    final Result<FolderSummary, AppFailure> result =
-        await repository.toggleFolderAutoSync(
-      folderId: folderId,
-      enabled: enabled,
-    );
+    final Result<FolderSummary, AppFailure> result = await repository
+        .toggleFolderAutoSync(folderId: folderId, enabled: enabled);
     if (result is Ok<FolderSummary, AppFailure>) {
       await refresh();
     }
@@ -59,10 +56,15 @@ class HomeController extends AutoDisposeAsyncNotifier<HomeSnapshot> {
   }
 }
 
-final homeControllerProvider =
-    AutoDisposeAsyncNotifierProvider<HomeController, HomeSnapshot>(
-  HomeController.new,
-);
+AutoDisposeAsyncNotifierProvider<HomeController, HomeSnapshot>
+    _createHomeControllerProvider() {
+  return AutoDisposeAsyncNotifierProvider<HomeController, HomeSnapshot>(
+    HomeController.new,
+  );
+}
+
+final AutoDisposeAsyncNotifierProvider<HomeController, HomeSnapshot>
+    homeControllerProvider = _createHomeControllerProvider();
 
 final homeSearchQueryProvider = StateProvider<String>((Ref ref) => '');
 
@@ -76,10 +78,7 @@ final filteredFoldersProvider = Provider<List<FolderSummary>>((Ref ref) {
         return snapshot.folders;
       }
       return snapshot.folders
-          .where(
-            (FolderSummary folder) =>
-                folder.name.toLowerCase().contains(query),
-          )
+          .where((FolderSummary f) => f.name.toLowerCase().contains(query))
           .toList(growable: false);
     },
     orElse: () => const <FolderSummary>[],

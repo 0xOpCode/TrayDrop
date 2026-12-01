@@ -8,7 +8,7 @@ import 'package:traydrop/features/home/presentation/widgets/laptop_link_pill.dar
 import 'package:traydrop/features/home/presentation/widgets/recent_files_strip.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Primary home screen displaying link status, search, recent files, and folders.
+/// Primary home screen showing link status, search, recent files, and folders.
 class HomeShellScreen extends ConsumerStatefulWidget {
   const HomeShellScreen({super.key});
 
@@ -40,7 +40,8 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<HomeSnapshot> homeState = ref.watch(homeControllerProvider);
+    final AsyncValue<HomeSnapshot> homeState =
+        ref.watch(homeControllerProvider);
     final List<FolderSummary> filteredFolders =
         ref.watch(filteredFoldersProvider);
     final String searchQuery = ref.watch(homeSearchQueryProvider);

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
-/// Displays a folder summary card with icon, count, recency, and auto-sync badge.
+/// Displays a folder summary card with icon, count, recency, and sync badge.
 class FolderCard extends StatelessWidget {
   const FolderCard({
     required this.folder,
@@ -127,7 +127,9 @@ class FolderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  nextEnabled ? 'Enable LAN Auto-Sync?' : 'Disable LAN Auto-Sync?',
+                  nextEnabled
+                      ? 'Enable LAN Auto-Sync?'
+                      : 'Disable LAN Auto-Sync?',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

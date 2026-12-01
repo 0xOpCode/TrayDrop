@@ -64,10 +64,13 @@ Widget _buildTestApp({required HomeRepository repository}) {
 
 void main() {
   group('HomeShellScreen', () {
-    testWidgets('renders TrayDrop, LaptopLinkPill, RecentFilesStrip, and FolderCards with Auto-Sync: OFF', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_buildTestApp(repository: InMemoryHomeRepository()));
+    testWidgets(
+      'renders TrayDrop, LaptopLinkPill, RecentFilesStrip, and FolderCards '
+      'with Auto-Sync: OFF',
+      (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('TrayDrop'), findsOneWidget);
@@ -117,7 +120,9 @@ void main() {
     testWidgets('filters folders by search query and restores on clear', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp(repository: InMemoryHomeRepository()));
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
       await tester.pumpAndSettle();
 
       final Finder searchField = find.byType(TextField).first;
@@ -136,7 +141,9 @@ void main() {
     testWidgets('creates a folder via FAB and CreateFolderSheet', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp(repository: InMemoryHomeRepository()));
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byType(FloatingActionButton));
@@ -166,7 +173,9 @@ void main() {
     testWidgets('toggles auto-sync via badge tap and confirmation sheet', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp(repository: InMemoryHomeRepository()));
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Auto-Sync: OFF').first);
@@ -232,9 +241,9 @@ void main() {
       expect(find.byType(FolderCard), findsNWidgets(5));
     });
 
-    testWidgets('shows empty folders state when repository returns no folders', (
-      WidgetTester tester,
-    ) async {
+    testWidgets(
+      'shows empty folders state when repository returns no folders',
+      (WidgetTester tester) async {
       final HomeSnapshot emptySnapshot = HomeSnapshot(
         linkStatus: LaptopLinkStatus.idle,
         folders: const <FolderSummary>[],

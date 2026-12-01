@@ -63,7 +63,9 @@ class _FailingHomeRepository implements HomeRepository {
 
 void main() {
   group('HomeController', () {
-    test('loads initial seeded folders with autoSyncEnabled false and idle status', () async {
+    test(
+      'loads initial seeded folders with autoSyncEnabled false and idle status',
+      () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
@@ -71,7 +73,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final HomeSnapshot snapshot = await container.read(homeControllerProvider.future);
+      final HomeSnapshot snapshot =
+          await container.read(homeControllerProvider.future);
 
       expect(snapshot.linkStatus, LaptopLinkStatus.idle);
       expect(
@@ -97,7 +100,8 @@ void main() {
             colorHex: '#FF6B00',
           );
 
-      final HomeSnapshot? snapshot = container.read(homeControllerProvider).valueOrNull;
+      final HomeSnapshot? snapshot =
+          container.read(homeControllerProvider).valueOrNull;
       expect(snapshot, isNotNull);
       expect(
         snapshot!.folders.any((FolderSummary f) => f.name == 'AI'),
@@ -115,7 +119,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final HomeSnapshot initial = await container.read(homeControllerProvider.future);
+      final HomeSnapshot initial =
+          await container.read(homeControllerProvider.future);
       final int initialCount = initial.folders.length;
 
       await container.read(homeControllerProvider.notifier).createFolder(
@@ -123,7 +128,8 @@ void main() {
             colorHex: '#FF6B00',
           );
 
-      final HomeSnapshot? current = container.read(homeControllerProvider).valueOrNull;
+      final HomeSnapshot? current =
+          container.read(homeControllerProvider).valueOrNull;
       if (current != null) {
         expect(current.folders.length, initialCount);
         expect(
@@ -141,15 +147,19 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final HomeSnapshot initial = await container.read(homeControllerProvider.future);
+      final HomeSnapshot initial =
+          await container.read(homeControllerProvider.future);
       final FolderSummary target = initial.folders.first;
 
-      await container.read(homeControllerProvider.notifier).toggleFolderAutoSync(
+      await container
+          .read(homeControllerProvider.notifier)
+          .toggleFolderAutoSync(
             folderId: target.id,
             enabled: true,
           );
 
-      final HomeSnapshot? updated = container.read(homeControllerProvider).valueOrNull;
+      final HomeSnapshot? updated =
+          container.read(homeControllerProvider).valueOrNull;
       expect(updated, isNotNull);
       final FolderSummary updatedTarget = updated!.folders.firstWhere(
         (FolderSummary f) => f.id == target.id,
@@ -157,7 +167,9 @@ void main() {
       expect(updatedTarget.autoSyncEnabled, isTrue);
     });
 
-    test('toggleFolderAutoSync handles Err failure without mutating state', () async {
+    test(
+      'toggleFolderAutoSync handles Err failure without mutating state',
+      () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(
@@ -167,15 +179,19 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final HomeSnapshot initial = await container.read(homeControllerProvider.future);
+      final HomeSnapshot initial =
+          await container.read(homeControllerProvider.future);
       final FolderSummary target = initial.folders.first;
 
-      await container.read(homeControllerProvider.notifier).toggleFolderAutoSync(
+      await container
+          .read(homeControllerProvider.notifier)
+          .toggleFolderAutoSync(
             folderId: target.id,
             enabled: true,
           );
 
-      final HomeSnapshot? current = container.read(homeControllerProvider).valueOrNull;
+      final HomeSnapshot? current =
+          container.read(homeControllerProvider).valueOrNull;
       if (current != null) {
         final FolderSummary currentTarget = current.folders.firstWhere(
           (FolderSummary f) => f.id == target.id,
@@ -184,7 +200,9 @@ void main() {
       }
     });
 
-    test('filteredFoldersProvider filters folders by homeSearchQueryProvider', () async {
+    test(
+      'filteredFoldersProvider filters folders by homeSearchQueryProvider',
+      () async {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           homeRepositoryProvider.overrideWithValue(InMemoryHomeRepository()),
@@ -195,12 +213,14 @@ void main() {
       await container.read(homeControllerProvider.future);
 
       container.read(homeSearchQueryProvider.notifier).state = 'DBMS';
-      final List<FolderSummary> filtered = container.read(filteredFoldersProvider);
+      final List<FolderSummary> filtered =
+          container.read(filteredFoldersProvider);
       expect(filtered.length, 1);
       expect(filtered.first.name, 'DBMS');
 
       container.read(homeSearchQueryProvider.notifier).state = '';
-      final List<FolderSummary> restored = container.read(filteredFoldersProvider);
+      final List<FolderSummary> restored =
+          container.read(filteredFoldersProvider);
       expect(restored.length, 5);
     });
 

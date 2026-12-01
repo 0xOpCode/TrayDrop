@@ -7,7 +7,9 @@ class InMemoryHomeRepository implements HomeRepository {
     List<FolderSummary>? initialFolders,
     List<RecentFileItem>? initialRecentFiles,
     LaptopLinkStatus initialLinkStatus = LaptopLinkStatus.idle,
-  })  : _folders = List<FolderSummary>.from(initialFolders ?? _defaultFolders()),
+  })  : _folders = List<FolderSummary>.from(
+          initialFolders ?? _defaultFolders(),
+        ),
         _recentFiles = List<RecentFileItem>.from(
           initialRecentFiles ?? _defaultRecentFiles(),
         ),
