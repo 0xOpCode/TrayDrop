@@ -230,6 +230,11 @@ void main() {
     testWidgets(
       'renders methods, handles manual tap, Auto-Test All, and share benchmark',
       (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(480, 1800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         final _FakeSpikeProbeService fakeService = _FakeSpikeProbeService()
           ..stubbedResults = <ProbeMethodId, ProbeResult>{
             ProbeMethodId.udpUnicast: const ProbeResult(
@@ -245,9 +250,7 @@ void main() {
             overrides: <Override>[
               spikeProbeServiceProvider.overrideWithValue(fakeService),
             ],
-            child: const MaterialApp(
-              home: SpikeTesterScreen(),
-            ),
+            child: const MaterialApp(home: SpikeTesterScreen()),
           ),
         );
         await tester.pumpAndSettle();
@@ -259,13 +262,16 @@ void main() {
         expect(find.text('TCP Direct'), findsOneWidget);
         expect(find.text('ADB Reverse'), findsOneWidget);
 
+        await tester.ensureVisible(find.text('TCP Direct'));
         await tester.tap(find.text('TCP Direct'));
         await tester.pump();
 
+        await tester.ensureVisible(find.text('Auto-Test All'));
         await tester.tap(find.text('Auto-Test All'));
         await tester.pumpAndSettle();
 
         expect(find.text('BEST'), findsOneWidget);
+        await tester.ensureVisible(find.text('sample.pdf'));
         expect(find.text('sample.pdf'), findsOneWidget);
         expect(find.text('PASS <300ms'), findsOneWidget);
       },

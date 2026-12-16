@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:traydrop/features/diagnostics/data/spike_probe_service.dart';
@@ -93,10 +95,9 @@ class DiagnosticsController extends AutoDisposeNotifier<DiagnosticsState> {
           status: ProbeStatus.idle,
         ),
     };
+    final SpikeProbeService service = ref.read(spikeProbeServiceProvider);
     ref.onDispose(() {
-      // Best-effort cleanup when screen is popped.
-      // ignore: discarded_futures
-      ref.read(spikeProbeServiceProvider).stopEchoListener();
+      unawaited(service.stopEchoListener());
     });
     return DiagnosticsState(results: initialResults);
   }
