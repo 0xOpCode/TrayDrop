@@ -47,45 +47,57 @@ class FolderCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               EditorialFolderGlyph(
                 iconName: folder.iconName,
                 inkColor: inkColor,
               ),
-              const Spacer(),
-              Text(
-                folder.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.cardTitle(inkColor),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      metadataText,
-                      maxLines: 1,
+              const SizedBox(height: 12),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      folder.name,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 13,
-                        color: mutedInk,
+                      style: AppTypography.cardTitle(inkColor).copyWith(
+                        fontSize: 17,
+                        height: 1.2,
                       ),
                     ),
-                  ),
-                  if (folder.autoSyncEnabled) ...<Widget>[
-                    const SizedBox(width: 6),
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: servingColor,
-                        shape: BoxShape.circle,
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            metadataText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 13,
+                              color: mutedInk,
+                            ),
+                          ),
+                        ),
+                        if (folder.autoSyncEnabled) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: servingColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
-                ],
+                ),
               ),
             ],
           ),

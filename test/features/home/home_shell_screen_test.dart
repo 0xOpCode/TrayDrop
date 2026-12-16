@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traydrop/core/result.dart';
+import 'package:traydrop/features/diagnostics/presentation/spike_tester_screen.dart';
 import 'package:traydrop/features/home/application/home_controller.dart';
 import 'package:traydrop/features/home/data/in_memory_home_repository.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
@@ -313,6 +314,45 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(FolderCard), findsNothing);
+    });
+
+    testWidgets(
+        'renders 2-line folder titles without overflow on narrow viewport', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      final Text osText = tester.widget<Text>(find.text('Operating Systems'));
+      final Text cnText = tester.widget<Text>(find.text('Computer Networks'));
+      expect(osText.maxLines, 2);
+      expect(cnText.maxLines, 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('navigates to SpikeTesterScreen from Devices tab', (
+      WidgetTester tester,
+    ) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Devices'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open Spike Tester'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpikeTesterScreen), findsOneWidget);
     });
   });
 }

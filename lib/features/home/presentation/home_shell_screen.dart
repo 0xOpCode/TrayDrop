@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:traydrop/features/diagnostics/presentation/spike_tester_screen.dart';
 import 'package:traydrop/features/home/domain/home_models.dart';
 import 'package:traydrop/features/home/application/home_controller.dart';
 import 'package:traydrop/features/home/presentation/widgets/create_folder_sheet.dart';
@@ -284,8 +285,35 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                     ),
                     const Spacer(),
                     IconButton(
+                      icon: Icon(
+                        Icons.network_check,
+                        size: 20,
+                        color: mutedInk,
+                      ),
+                      tooltip: 'Spike Tester',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      onPressed: () {
+                        unawaited(
+                          Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SpikeTesterScreen(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    IconButton(
                       icon: Icon(Icons.search, size: 20, color: mutedInk),
                       tooltip: 'Search subjects',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
                       onPressed: () {
                         setState(() {
                           _searchVisible = !_searchVisible;
@@ -395,7 +423,7 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.15,
+                childAspectRatio: 1.04,
               ),
               delegate: SliverChildBuilderDelegate(
                 (BuildContext context, int index) {
@@ -514,6 +542,52 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                     );
                   },
                   child: Text(isServing ? 'Pause' : 'Serve'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Network & Share Spike Tester',
+                  style: AppTypography.cardTitle(ink),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Inspect LAN discovery, HTTP serving, and Android share '
+                  'intent diagnostics.',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13,
+                    color: mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ink,
+                    side: BorderSide(color: outline),
+                  ),
+                  onPressed: () {
+                    unawaited(
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SpikeTesterScreen(),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Open Spike Tester'),
                 ),
               ],
             ),
