@@ -37,29 +37,31 @@ class _FakeUpdateService implements UpdateService {
 
   @override
   Future<String> downloadApk(
-    ReleaseInfo release, {
-    required void Function(double progress) onProgress,
+    String url, {
+    void Function(double progress)? onProgress,
   }) async {
-    onProgress(0.5);
-    onProgress(1.0);
-    return '/tmp/traydrop_test/TrayDrop-${release.tagName}.apk';
+    onProgress?.call(0.5);
+    onProgress?.call(1.0);
+    return '/tmp/traydrop_test/TrayDrop-update.apk';
   }
 
   @override
   Future<bool> canRequestPackageInstalls() async => canInstall;
 
   @override
-  Future<void> openInstallPermissionSettings() async {
+  Future<bool> openInstallPermissionSettings() async {
     openedPermissionSettings = true;
+    return true;
   }
 
   @override
-  Future<void> installApk(String apkPath) async {
+  Future<String> installApk(String apkPath) async {
     installedApkPath = apkPath;
+    return 'committed';
   }
 
   @override
-  Future<void> openReleaseUrl(String url) async {}
+  Future<bool> openReleaseUrl(String url) async => true;
 
   @override
   Future<DateTime?> getSnoozedUntil() async => snoozedUntil;
@@ -266,7 +268,7 @@ void main() {
       );
       expect(
         service.installedApkPath,
-        '/tmp/traydrop_test/TrayDrop-v0.1.9.apk',
+        '/tmp/traydrop_test/TrayDrop-update.apk',
       );
     });
   });
@@ -292,8 +294,8 @@ void main() {
                 builder: (BuildContext context) {
                   return Center(
                     child: FilledButton(
-                      onPressed: () {
-                        UpdatePromptSheet.show(
+                      onPressed: () async {
+                        await UpdatePromptSheet.show(
                           context,
                           release: _sampleRelease(),
                         );
@@ -319,8 +321,8 @@ void main() {
       await tester.tap(find.text('Update Now'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Allow Install Permission'), findsOneWidget);
-      await tester.tap(find.text('Allow Install Permission'));
+      expect(find.text('Open Install Settings'), findsOneWidget);
+      await tester.tap(find.text('Open Install Settings'));
       await tester.pumpAndSettle();
 
       expect(service.openedPermissionSettings, isTrue);

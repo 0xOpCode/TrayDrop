@@ -112,9 +112,7 @@ class GitHubUpdateService implements UpdateService {
       final Object? nameRaw = item['name'];
       final Object? urlRaw = item['browser_download_url'];
       final Object? sizeRaw = item['size'];
-      if (nameRaw is! String ||
-          urlRaw is! String ||
-          urlRaw.trim().isEmpty) {
+      if (nameRaw is! String || urlRaw is! String || urlRaw.trim().isEmpty) {
         continue;
       }
       final String name = nameRaw.trim();
@@ -191,8 +189,7 @@ class GitHubUpdateService implements UpdateService {
 
   @override
   Future<ReleaseInfo?> checkForUpdate({required String currentVersion}) async {
-    final HttpClient client = HttpClient()
-      ..connectionTimeout = _requestTimeout;
+    final HttpClient client = HttpClient()..connectionTimeout = _requestTimeout;
     try {
       final Uri uri = Uri.parse(latestReleaseApiUrl);
       final HttpClientRequest request =
@@ -253,8 +250,7 @@ class GitHubUpdateService implements UpdateService {
       'traydrop_update_$timestamp.apk',
     );
 
-    final HttpClient client = HttpClient()
-      ..connectionTimeout = _requestTimeout;
+    final HttpClient client = HttpClient()..connectionTimeout = _requestTimeout;
     IOSink? sink;
     try {
       final HttpClientRequest request =

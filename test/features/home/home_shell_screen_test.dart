@@ -80,8 +80,8 @@ class _NoopUpdateService implements UpdateService {
 
   @override
   Future<String> downloadApk(
-    ReleaseInfo release, {
-    required void Function(double progress) onProgress,
+    String url, {
+    void Function(double progress)? onProgress,
   }) async =>
       '/tmp/traydrop_test/update.apk';
 
@@ -89,13 +89,13 @@ class _NoopUpdateService implements UpdateService {
   Future<bool> canRequestPackageInstalls() async => true;
 
   @override
-  Future<void> openInstallPermissionSettings() async {}
+  Future<bool> openInstallPermissionSettings() async => true;
 
   @override
-  Future<void> installApk(String apkPath) async {}
+  Future<String> installApk(String apkPath) async => 'committed';
 
   @override
-  Future<void> openReleaseUrl(String url) async {}
+  Future<bool> openReleaseUrl(String url) async => true;
 
   @override
   Future<DateTime?> getSnoozedUntil() async => _snoozedUntil;
@@ -418,8 +418,7 @@ void main() {
       expect(find.byType(SpikeTesterScreen), findsOneWidget);
     });
 
-    testWidgets(
-        'Devices tab renders App Updates card and checks for updates', (
+    testWidgets('Devices tab renders App Updates and checks updates', (
       WidgetTester tester,
     ) async {
       _setMobileViewport(tester);
