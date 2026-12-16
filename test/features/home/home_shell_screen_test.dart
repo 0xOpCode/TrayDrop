@@ -14,6 +14,9 @@ import 'package:traydrop/features/home/presentation/widgets/create_folder_sheet.
 import 'package:traydrop/features/home/presentation/widgets/folder_card.dart';
 import 'package:traydrop/features/home/presentation/widgets/laptop_link_pill.dart';
 import 'package:traydrop/features/home/presentation/widgets/recent_files_strip.dart';
+import 'package:traydrop/features/updates/application/update_controller.dart';
+import 'package:traydrop/features/updates/data/update_service.dart';
+import 'package:traydrop/features/updates/domain/release_info.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
 class _StubHomeRepository implements HomeRepository {
@@ -57,11 +60,71 @@ class _StubHomeRepository implements HomeRepository {
   }
 }
 
-Widget _buildTestApp({required HomeRepository repository}) {
+class _NoopUpdateService implements UpdateService {
+  String? _skippedTag;
+  DateTime? _snoozedUntil;
+
+  @override
+  Future<AppVersionInfo> getAppInfo() async => const AppVersionInfo(
+        versionName: '0.1.5',
+        versionCode: 5,
+        cacheDirPath: '/tmp/traydrop_test',
+        isSelfInstaller: false,
+      );
+
+  @override
+  Future<ReleaseInfo?> checkForUpdate({
+    required String currentVersion,
+  }) async =>
+      null;
+
+  @override
+  Future<String> downloadApk(
+    ReleaseInfo release, {
+    required void Function(double progress) onProgress,
+  }) async =>
+      '/tmp/traydrop_test/update.apk';
+
+  @override
+  Future<bool> canRequestPackageInstalls() async => true;
+
+  @override
+  Future<void> openInstallPermissionSettings() async {}
+
+  @override
+  Future<void> installApk(String apkPath) async {}
+
+  @override
+  Future<void> openReleaseUrl(String url) async {}
+
+  @override
+  Future<DateTime?> getSnoozedUntil() async => _snoozedUntil;
+
+  @override
+  Future<void> setSnoozedUntil(DateTime? until) async {
+    _snoozedUntil = until;
+  }
+
+  @override
+  Future<String?> getSkippedTag() async => _skippedTag;
+
+  @override
+  Future<void> setSkippedTag(String? tag) async {
+    _skippedTag = tag;
+  }
+}
+
+Widget _buildTestApp({
+  required HomeRepository repository,
+  UpdateService? updateService,
+}) {
   return ProviderScope(
     key: ValueKey<HomeRepository>(repository),
     overrides: <Override>[
       homeRepositoryProvider.overrideWithValue(repository),
+      updateServiceProvider.overrideWithValue(
+        updateService ?? _NoopUpdateService(),
+      ),
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
@@ -353,6 +416,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SpikeTesterScreen), findsOneWidget);
+    });
+
+    testWidgets(
+        'Devices tab renders App Updates card and checks for updates', (
+      WidgetTester tester,
+    ) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(
+        _buildTestApp(repository: InMemoryHomeRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Devices'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('App Updates'), findsOneWidget);
+      expect(find.text('Check for Updates'), findsOneWidget);
+
+      await tester.tap(find.text('Check for Updates'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('You are on the latest version'),
+        findsOneWidget,
+      );
     });
   });
 }
