@@ -155,13 +155,14 @@ class UpdateController extends AutoDisposeNotifier<UpdateState> {
     }
   }
 
-  Future<void> downloadAndInstall() async {
-    final ReleaseInfo? release = state.availableRelease;
+  Future<void> downloadAndInstall({ReleaseInfo? fallbackRelease}) async {
+    final ReleaseInfo? release = state.availableRelease ?? fallbackRelease;
     if (release == null || state.isDownloading || state.isInstalling) {
       return;
     }
 
     state = state.copyWith(
+      availableRelease: release,
       clearErrorMessage: true,
       clearStatusMessage: true,
     );

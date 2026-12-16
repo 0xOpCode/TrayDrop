@@ -211,7 +211,9 @@ class UpdatePromptSheet extends ConsumerWidget {
                 onPressed: isBusy
                     ? null
                     : () async {
-                        await controller.downloadAndInstall();
+                        await controller.downloadAndInstall(
+                          fallbackRelease: release,
+                        );
                         if (!context.mounted) {
                           return;
                         }
