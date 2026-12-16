@@ -94,6 +94,8 @@ jobs:
     needs: verify-flutter
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: write
     env:
       GRADLE_OPTS: -Dorg.gradle.daemon=false
     steps:
@@ -136,6 +138,7 @@ jobs:
             --obfuscate \
             --split-debug-info=build/symbols \
             --no-pub \
+            --dart-define=APP_VERSION=0.1.${{ github.run_number }} \
             --build-name=0.1.${{ github.run_number }} \
             --build-number=${{ github.run_number }}
 
@@ -151,6 +154,24 @@ jobs:
           name: traydrop-symbols
           path: build/symbols
           retention-days: 7
+
+      - name: Publish GitHub Release
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="v0.1.${{ github.run_number }}"
+          APK_SRC="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          APK_NAMED="build/app/outputs/flutter-apk/traydrop-${TAG_NAME}-arm64-v8a-release.apk"
+          cp "$APK_SRC" "$APK_NAMED"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK_NAMED" --clobber
+          else
+            gh release create "$TAG_NAME" "$APK_NAMED" \
+              --title "TrayDrop $TAG_NAME" \
+              --notes "Automated arm64 release APK from CI Run #${{ github.run_number }}." \
+              --latest
+          fi
 
       - name: Remove release keystore
         if: always()

@@ -10,6 +10,8 @@ import 'package:traydrop/features/home/presentation/widgets/editorial_artwork.da
 import 'package:traydrop/features/home/presentation/widgets/folder_card.dart';
 import 'package:traydrop/features/home/presentation/widgets/laptop_link_pill.dart';
 import 'package:traydrop/features/home/presentation/widgets/recent_files_strip.dart';
+import 'package:traydrop/features/updates/application/update_controller.dart';
+import 'package:traydrop/features/updates/presentation/update_prompt_sheet.dart';
 import 'package:traydrop/theme/app_theme.dart';
 
 class HomeShellScreen extends ConsumerStatefulWidget {
@@ -22,7 +24,17 @@ class HomeShellScreen extends ConsumerStatefulWidget {
 class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
   int _tabIndex = 0;
   bool _searchVisible = false;
+  bool _showingUpdateSheet = false;
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(updateControllerProvider.notifier).checkOnStartup());
+    });
+  }
 
   @override
   void dispose() {
@@ -44,6 +56,30 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
 
     final AsyncValue<HomeSnapshot> homeAsync =
         ref.watch(homeControllerProvider);
+
+    ref.listen<UpdateState>(
+      updateControllerProvider,
+      (UpdateState? previous, UpdateState next) {
+        if (next.shouldPrompt &&
+            next.availableRelease != null &&
+            !(previous?.shouldPrompt ?? false) &&
+            !_showingUpdateSheet) {
+          _showingUpdateSheet = true;
+          unawaited(
+            UpdatePromptSheet.show(
+              context,
+              release: next.availableRelease!,
+            ).whenComplete(() {
+              if (!mounted) return;
+              _showingUpdateSheet = false;
+              if (ref.read(updateControllerProvider).shouldPrompt) {
+                ref.read(updateControllerProvider.notifier).dismissPrompt();
+              }
+            }),
+          );
+        }
+      },
+    );
 
     return Scaffold(
       backgroundColor: surface,
@@ -476,8 +512,11 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
   }) {
     final Color cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
     final bool isServing = snapshot.linkStatus == LaptopLinkStatus.servingOnLan;
+    final UpdateState updateState = ref.watch(updateControllerProvider);
+    final String updateSubtitle = updateState.statusMessage ??
+        'Checks GitHub Releases automatically for new builds.';
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,6 +627,81 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
                     );
                   },
                   child: const Text('Open Spike Tester'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'App Updates',
+                  style: AppTypography.cardTitle(ink),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Installed v${updateState.currentVersion} · $updateSubtitle',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13,
+                    color: mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ink,
+                        side: BorderSide(color: outline),
+                      ),
+                      onPressed: updateState.isChecking
+                          ? null
+                          : () {
+                              unawaited(
+                                ref
+                                    .read(updateControllerProvider.notifier)
+                                    .checkManually(),
+                              );
+                            },
+                      child: const Text('Check for Updates'),
+                    ),
+                    if (updateState.availableRelease != null)
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: isDark
+                              ? AppColors.darkSurface
+                              : AppColors.lightSurface,
+                        ),
+                        onPressed: () {
+                          _showingUpdateSheet = true;
+                          unawaited(
+                            UpdatePromptSheet.show(
+                              context,
+                              release: updateState.availableRelease!,
+                            ).whenComplete(() {
+                              if (!mounted) return;
+                              _showingUpdateSheet = false;
+                            }),
+                          );
+                        },
+                        child: Text(
+                          'Update to ${updateState.availableRelease!.tagName}',
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
