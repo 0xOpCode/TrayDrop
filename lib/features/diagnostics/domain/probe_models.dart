@@ -104,8 +104,7 @@ class ProbeResult {
       status: status ?? this.status,
       latencyMs: clearLatency ? null : (latencyMs ?? this.latencyMs),
       detail: detail ?? this.detail,
-      peerAddress:
-          clearPeerAddress ? null : (peerAddress ?? this.peerAddress),
+      peerAddress: clearPeerAddress ? null : (peerAddress ?? this.peerAddress),
       testedAt: clearTestedAt ? null : (testedAt ?? this.testedAt),
     );
   }

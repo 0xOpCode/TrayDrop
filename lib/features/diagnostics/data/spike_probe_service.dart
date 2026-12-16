@@ -52,8 +52,7 @@ class PlatformSpikeProbeService implements SpikeProbeService {
       if (raw != null) {
         final List<String> ips = _stringList(raw['ips']);
         final List<String> interfaces = _stringList(raw['interfaces']);
-        final String suggested =
-            (raw['suggestedTargetIp'] as String?)?.trim() ?? '';
+        final String suggested = (raw['suggestedTargetIp'] as String?)?.trim() ?? '';
         if (ips.isNotEmpty || interfaces.isNotEmpty || suggested.isNotEmpty) {
           return NetworkSummary(
             ips: ips,
@@ -252,8 +251,7 @@ class PlatformSpikeProbeService implements SpikeProbeService {
               utf8.decode(datagram.data, allowMalformed: true).trim();
           if (text.startsWith('TRAYDROP_PONG:$nonce')) {
             stopwatch.stop();
-            final String peer =
-                '${datagram.address.address}:${datagram.port}';
+            final String peer = '${datagram.address.address}:${datagram.port}';
             completer.complete(
               ProbeResult(
                 methodId: methodId,
@@ -280,8 +278,7 @@ class PlatformSpikeProbeService implements SpikeProbeService {
         },
       );
 
-      final List<int> payload =
-          utf8.encode('TRAYDROP_PING:$nonce:$methodTag\n');
+      final List<int> payload = utf8.encode('TRAYDROP_PING:$nonce:$methodTag\n');
       final int sent = socket.send(payload, destination, port);
       if (sent <= 0) {
         return ProbeResult(
@@ -451,8 +448,7 @@ class PlatformSpikeProbeService implements SpikeProbeService {
           final List<String> parts = msg.split(':');
           final String nonce = parts.length > 1 ? parts[1] : '0';
           final String method = parts.length > 2 ? parts[2] : 'udp';
-          final List<int> reply =
-              utf8.encode('TRAYDROP_PONG:$nonce:$method:phone\n');
+          final List<int> reply = utf8.encode('TRAYDROP_PONG:$nonce:$method:phone\n');
           udp.send(reply, datagram.address, datagram.port);
         }
       });
